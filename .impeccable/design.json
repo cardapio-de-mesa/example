@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T21:24:53.589Z",
+  "title": "Design System — Donquiloxote",
+  "extensions": {
+    "motion": [
+      {
+        "name": "oven-out",
+        "value": "translateY(9%) no intervalo de saída do viewport",
+        "purpose": "Enquadramento da montagem ligado à rolagem nativa."
+      },
+      {
+        "name": "plate-serve",
+        "value": "translateY(.55rem) scale(1.045) → none ao entrar no viewport",
+        "purpose": "Apresentação da La Mancha servida em Especiais."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stacked-hero-container-max",
+        "value": "47.99em"
+      },
+      {
+        "name": "single-column-menu-container-max",
+        "value": "51em"
+      },
+      {
+        "name": "stacked-price-container-max",
+        "value": "19em"
+      },
+      {
+        "name": "hero-callouts-hidden-max",
+        "value": "68.74rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ver cardápio",
+      "kind": "button",
+      "refersTo": "menu-cta",
+      "description": "Acesso direto à carta.",
+      "html": "<a class=\"ds-menu-cta\" href=\"#cardapio\">Ver cardápio <svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\"><path d=\"M10 3.5v12m-5-5 5 5 5-5\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+      "css": ".ds-menu-cta{display:inline-flex;align-items:center;gap:1.9rem;min-block-size:3.2rem;padding:.6rem 1.12rem;border:1px solid var(--amber,#e4b881);background:var(--amber,#e4b881);color:var(--ink,#120d0a);font:650 var(--type-action,1rem)/var(--leading-label,1.3) 'Source Sans 3',system-ui,sans-serif;text-decoration:none;box-sizing:border-box}.ds-menu-cta:hover{background:var(--cream,#f4e5cb)}.ds-menu-cta:focus-visible{outline:2px solid var(--amber,#e4b881);outline-offset:4px}"
+    },
+    {
+      "name": "Categorias",
+      "kind": "nav",
+      "description": "Faixa de consulta com indicação de categoria em leitura.",
+      "html": "<nav class=\"ds-categories\" aria-label=\"Categorias\"><a href=\"#tradicionais\">Tradicionais</a><a href=\"#especiais\" aria-current=\"location\">Especiais</a><a href=\"#doces\">Doces</a><a href=\"#bebidas\">Bebidas</a></nav>",
+      "css": ".ds-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--rule,#49342a);background:var(--paper,#1c1410)}.ds-categories a{display:grid;place-items:center;min-height:44px;padding-inline:.25rem;color:var(--muted,#c4ae99);font:600 var(--type-nav,.9375rem)/var(--leading-label,1.3) 'Source Sans 3',system-ui,sans-serif;text-decoration:none}.ds-categories a:hover,.ds-categories a[aria-current]{color:var(--cream,#f4e5cb)}.ds-categories a[aria-current]{box-shadow:inset 0 -2px var(--amber,#e4b881)}.ds-categories a:focus-visible{outline:2px solid var(--amber,#e4b881);outline-offset:-3px}"
+    },
+    {
+      "name": "Linha de produto",
+      "kind": "custom",
+      "description": "Nome e preço na primeira linha. Os ingredientes ocupam a largura abaixo.",
+      "html": "<div class=\"ds-item\"><strong>Margherita</strong><p>Molho de tomate artesanal, muçarela, tomate fresco, manjericão e azeite.</p><span>R$&nbsp;49,90</span></div>",
+      "css": ".ds-item{display:grid;grid-template-areas:\"name price\" \"description description\";grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;padding-block:1rem;border-bottom:1px solid var(--rule,#49342a);background:var(--paper,#1c1410);color:var(--cream,#f4e5cb);font:var(--type-reading,1rem)/var(--leading-reading,1.5) \"Source Sans 3\",system-ui,sans-serif}.ds-item strong{grid-area:name;align-self:baseline;font:400 var(--type-item,1.2rem)/var(--leading-item,1.22) Gloock,Georgia,serif;text-wrap:balance}.ds-item p{grid-area:description;margin:.28em 0 0;color:var(--muted,#c4ae99);text-wrap:pretty}.ds-item span{grid-area:price;align-self:baseline;color:var(--amber,#e4b881);font:650 var(--type-price,1.03rem)/var(--leading-label,1.3) \"Source Sans 3\",system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}"
+    }
+  ],
+  "narrative": {
+    "overview": "O cavaleiro e as letras creme do cardápio impresso reaparecem sobre os tons escuros do salão. A luz âmbar dá volume à comida. As linhas vermelhas retomam a organização da carta impressa."
+  }
+}

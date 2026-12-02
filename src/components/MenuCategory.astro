@@ -44,10 +44,8 @@ const heading = category.id + '-titulo';
                 format="webp" quality={76} alt="" loading="lazy" decoding="async" data-watch-image />
             </div>
           )}
-          <div class="item-copy">
-            <h4>{name}</h4>
-            <p class="item-description">{description}</p>
-          </div>
+          <h4 class="item-name">{name}</h4>
+          <p class="item-description">{description}</p>
           <span class="item-price">{currency.format(priceCents / 100)}</span>
         </li>
       );

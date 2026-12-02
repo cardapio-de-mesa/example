@@ -186,21 +186,29 @@ test('falha de imagem conserva a marca, o acesso e os preços', async ({ page })
   await expect(page.locator('#la-mancha .item-price')).toBeInViewport();
 });
 
-test('consulta com texto ampliado a 200% no celular', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('consulta com texto ampliado a 200% em telas estreitas', async ({ page }) => {
   await page.goto('/#tradicionais');
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
   const nav = page.getByRole('navigation', { name: 'Categorias do cardápio' });
-  const links = nav.getByRole('list');
-  expect(await links.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' '))).toHaveLength(2);
-
   const item = page.locator('#tradicionais .menu-item').first();
   const description = item.locator('.item-description');
   const price = item.locator('.item-price');
-  await expect(description).toBeVisible();
-  expect(await description.evaluate((element) => element.scrollWidth)).toBe(await description.evaluate((element) => element.clientWidth));
-  const descriptionBox = await description.boundingBox();
-  const priceBox = await price.boundingBox();
-  expect(priceBox!.y).toBeGreaterThanOrEqual(descriptionBox!.y + descriptionBox!.height);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(description).toBeVisible();
+    expect(await description.evaluate((element) => element.scrollWidth)).toBe(await description.evaluate((element) => element.clientWidth));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(await page.locator('#la-mancha .feature-plate').evaluate((plate) => (
+      plate.getBoundingClientRect().right <= plate.parentElement!.getBoundingClientRect().right + 1
+    ))).toBe(true);
+
+    if (width <= 390) {
+      const links = nav.getByRole('list');
+      expect(await links.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' '))).toHaveLength(2);
+      const descriptionBox = await description.boundingBox();
+      const priceBox = await price.boundingBox();
+      expect(priceBox!.y).toBeGreaterThanOrEqual(descriptionBox!.y + descriptionBox!.height);
+    }
+  }
 });
