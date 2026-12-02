@@ -38,6 +38,9 @@ for (const [width, height] of [[360, 800], [390, 844], [1440, 720]]) {
 
     for (const category of catalog.categories) {
       const section = page.getByRole('region', { name: category.name, exact: true });
+      const unit = category.id === 'bebidas' ? 'bebida' : 'pizza';
+      const suffix = category.products.length === 1 ? '' : 's';
+      await expect(section.locator('.category-readout')).toHaveText(category.products.length + ' ' + unit + suffix);
       const products = section.getByRole('listitem');
       await expect(products).toHaveCount(category.products.length);
       for (const [index, product] of category.products.entries()) {
@@ -105,6 +108,35 @@ test('o link direto marca a categoria mesmo quando a âncora usa o recuo inicial
   await expect(nav.getByRole('link', { name: 'Doces' })).toHaveAttribute('aria-current', 'location');
 });
 
+test('a régua acompanha o avanço, o retorno e a troca de categoria', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#tradicionais');
+  const nav = page.getByRole('navigation', { name: 'Categorias do cardápio' });
+  const traditional = nav.getByRole('link', { name: 'Tradicionais' });
+  const special = nav.getByRole('link', { name: 'Especiais' });
+  const progress = () => traditional.evaluate((link) => Number(link.style.getPropertyValue('--instrument-progress')));
+  await expect(traditional).toHaveAttribute('aria-current', 'location');
+  await expect(page.locator('#tradicionais')).toHaveAttribute('data-current', '');
+
+  for (const fraction of [0.55, 0.2]) {
+    await page.evaluate((fraction) => {
+      const start = document.getElementById('tradicionais')!.getBoundingClientRect().top;
+      const end = document.getElementById('especiais')!.getBoundingClientRect().top;
+      const navHeight = document.getElementById('categorias')!.offsetHeight;
+      window.scrollBy(0, start + (end - start) * fraction - navHeight - 32);
+    }, fraction);
+    await expect.poll(progress).toBeCloseTo(fraction, 2);
+  }
+
+  await special.click();
+  await expect(special).toHaveAttribute('aria-current', 'location');
+  await expect(traditional).toHaveAttribute('data-passed', '');
+  await expect(page.locator('#especiais')).toHaveAttribute('data-current', '');
+  await traditional.click();
+  await expect(traditional).toHaveAttribute('aria-current', 'location');
+  await expect(traditional).not.toHaveAttribute('data-passed', '');
+});
+
 test('consulta sem JavaScript e início por âncora', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 650 } });
   try {
@@ -137,10 +169,17 @@ test('paisagem, foco e movimento reduzido', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Ir para o cardápio' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
+  expect(await page.locator('.menu-intro').evaluate((heading) => getComputedStyle(heading).outlineStyle)).toBe('solid');
 
   await page.getByRole('navigation', { name: 'Atalhos' }).getByRole('link', { name: 'Pizzas' }).click();
   const region = page.getByRole('region', { name: 'Pizzas', exact: true });
   await expect(region).toBeFocused();
+  const special = nav.getByRole('link', { name: 'Especiais' });
+  await special.click();
+  await expect(special).toHaveAttribute('aria-current', 'location');
+  expect(await special.evaluate((link) => getComputedStyle(link, '::after').animationName)).toBe('none');
+  expect(await special.evaluate((link) => link.style.getPropertyValue('--instrument-progress'))).toBe('');
+  await page.getByRole('navigation', { name: 'Atalhos' }).getByRole('link', { name: 'Pizzas' }).click();
   await region.getByRole('link', { name: 'Voltar ao começo da carta' }).click();
   await expect(page.getByRole('main')).toBeFocused();
   await expect(page.locator('video, canvas')).toHaveCount(0);

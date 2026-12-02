@@ -15,13 +15,19 @@ interface Props {
 
 const { category, currency, note, compact, spotlight } = Astro.props;
 const heading = category.id + '-titulo';
+const productCount = category.products.length;
+const unit = compact ? 'bebida' : 'pizza';
+const countLabel = productCount + ' ' + unit + (productCount === 1 ? '' : 's');
 ---
 
 <section class:list={['menu-category', { 'menu-category--drinks': compact }]}
   id={category.id} aria-labelledby={heading} tabindex="-1">
   <div class="category-heading">
-    <h3 class="category-title" id={heading}>{category.name}</h3>
-    {note && <p class="category-note">{note}</p>}
+    <div class="category-heading-copy">
+      <h3 class="category-title" id={heading}>{category.name}</h3>
+      {note && <p class="category-note">{note}</p>}
+    </div>
+    <span class="category-readout">{countLabel}</span>
   </div>
   <ul class="menu-items" role="list">
     {category.products.map(({ name, description, priceCents, illustration, image }) => {

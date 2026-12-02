@@ -10,6 +10,8 @@ colors:
   red: "#7e2d23"
   rule: "#49342a"
   platter: "#241811"
+  bronze-rim: "#694d38"
+  bronze-grain: "#a17b59"
   mask-opaque: "#000000"
 typography:
   display:
@@ -91,7 +93,7 @@ O cavaleiro e as letras creme do cardápio impresso reaparecem sobre os tons esc
 
 ## Colors
 
-Creme identifica títulos e texto de maior destaque. Âmbar sinaliza preços, controles e foco. Vermelho aparece nos filetes, e o bege mais suave nos ingredientes e nas notas. A carta usa o tom de madeira ligeiramente mais claro que a abertura. O preto opaco define a zona visível nas máscaras de imagem.
+Creme identifica títulos e texto de maior destaque. Âmbar sinaliza preços, controles, foco e a categoria em consulta. Bronze escuro delimita as réguas e o bronze claro desenha suas graduações. Vermelho aparece nos filetes, e o bege mais suave nos ingredientes e nas notas. A carta usa o tom de madeira ligeiramente mais claro que a abertura. O preto opaco define a zona visível nas máscaras de imagem.
 
 ## Typography
 
@@ -114,8 +116,8 @@ As bordas retas do botão e as divisórias retomam o impresso. Os círculos das 
 ## Components
 
 - O acesso principal à carta é um link retangular âmbar com seta e foco visível.
-- A navegação de categorias usa uma faixa fixa. Fundo mais quente e sublinhado identificam a categoria em leitura.
-- Cada item tem nome, ingredientes e preço. A ilustração tem proporção reservada, e os alimentos ganham imagens maiores que as bebidas.
+- A navegação de categorias usa uma faixa fixa. Um pino âmbar identifica a categoria atual e uma régua mostra a posição de rolagem dentro dela.
+- Os cabeçalhos têm um visor com a contagem real de produtos. Cada linha alinha nome, ingredientes e preço, e um filete de bronze marca a régua dos valores.
 - Na seção Especiais, a La Mancha ocupa toda a largura da lista com foto, descrição e preço em uma composição própria.
 
 ## Do's and Don'ts

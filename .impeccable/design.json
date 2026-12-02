@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T21:24:53.589Z",
+  "generatedAt": "2026-12-02T21:37:30.461Z",
   "title": "Design System — Donquiloxote",
   "extensions": {
     "motion": [
@@ -13,6 +13,11 @@
         "name": "plate-serve",
         "value": "translateY(.55rem) scale(1.045) → none ao entrar no viewport",
         "purpose": "Apresentação da La Mancha servida em Especiais."
+      },
+      {
+        "name": "needle-seat",
+        "value": "180ms cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "O pino confirma a categoria atual; movimento reduzido mantém o pino fixo."
       }
     ],
     "breakpoints": [
@@ -46,16 +51,16 @@
     {
       "name": "Categorias",
       "kind": "nav",
-      "description": "Faixa de consulta com indicação de categoria em leitura.",
+      "description": "Régua de navegação com pino de categoria e avanço da rolagem.",
       "html": "<nav class=\"ds-categories\" aria-label=\"Categorias\"><a href=\"#tradicionais\">Tradicionais</a><a href=\"#especiais\" aria-current=\"location\">Especiais</a><a href=\"#doces\">Doces</a><a href=\"#bebidas\">Bebidas</a></nav>",
-      "css": ".ds-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--rule,#49342a);background:var(--paper,#1c1410)}.ds-categories a{display:grid;place-items:center;min-height:44px;padding-inline:.25rem;color:var(--muted,#c4ae99);font:600 var(--type-nav,.9375rem)/var(--leading-label,1.3) 'Source Sans 3',system-ui,sans-serif;text-decoration:none}.ds-categories a:hover,.ds-categories a[aria-current]{color:var(--cream,#f4e5cb)}.ds-categories a[aria-current]{box-shadow:inset 0 -2px var(--amber,#e4b881)}.ds-categories a:focus-visible{outline:2px solid var(--amber,#e4b881);outline-offset:-3px}"
+      "css": ".ds-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--bronze-rim,#694d38);background:linear-gradient(var(--platter,#241811),var(--paper,#1c1410))}.ds-categories a{position:relative;display:grid;place-items:center;min-height:44px;padding:0 .15rem .65rem;border-inline-end:1px solid var(--rule,#49342a);color:var(--muted,#c4ae99);font:600 var(--type-nav,.9375rem)/var(--leading-label,1.3) \"Source Sans 3\",system-ui,sans-serif;text-decoration:none}.ds-categories a::before{content:\"\";position:absolute;inset:auto .4rem .35rem;height:.3rem;border-bottom:1px solid var(--bronze-rim,#694d38);background:repeating-linear-gradient(90deg,var(--bronze-grain,#a17b59) 0 1px,transparent 1px 10%)}.ds-categories a[aria-current]{color:var(--cream,#f4e5cb);background:color-mix(in srgb,var(--amber,#e4b881) 10%,var(--paper,#1c1410))}.ds-categories a[aria-current]::after{content:\"\";position:absolute;top:0;left:calc(50% - .8rem);width:1.6rem;height:2px;background:var(--amber,#e4b881)}.ds-categories a:hover{color:var(--cream,#f4e5cb)}.ds-categories a:focus-visible{outline:2px solid var(--amber,#e4b881);outline-offset:-3px}"
     },
     {
       "name": "Linha de produto",
       "kind": "custom",
       "description": "Nome e preço na primeira linha. Os ingredientes ocupam a largura abaixo.",
       "html": "<div class=\"ds-item\"><strong>Margherita</strong><p>Molho de tomate artesanal, muçarela, tomate fresco, manjericão e azeite.</p><span>R$&nbsp;49,90</span></div>",
-      "css": ".ds-item{display:grid;grid-template-areas:\"name price\" \"description description\";grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;padding-block:1rem;border-bottom:1px solid var(--rule,#49342a);background:var(--paper,#1c1410);color:var(--cream,#f4e5cb);font:var(--type-reading,1rem)/var(--leading-reading,1.5) \"Source Sans 3\",system-ui,sans-serif}.ds-item strong{grid-area:name;align-self:baseline;font:400 var(--type-item,1.2rem)/var(--leading-item,1.22) Gloock,Georgia,serif;text-wrap:balance}.ds-item p{grid-area:description;margin:.28em 0 0;color:var(--muted,#c4ae99);text-wrap:pretty}.ds-item span{grid-area:price;align-self:baseline;color:var(--amber,#e4b881);font:650 var(--type-price,1.03rem)/var(--leading-label,1.3) \"Source Sans 3\",system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}"
+      "css": ".ds-item{display:grid;grid-template-areas:\"name price\" \"description description\";grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;padding-block:1rem;border-bottom:1px solid var(--rule,#49342a);background:var(--paper,#1c1410);color:var(--cream,#f4e5cb);font:var(--type-reading,1rem)/var(--leading-reading,1.5) \"Source Sans 3\",system-ui,sans-serif}.ds-item strong{grid-area:name;align-self:baseline;font:400 var(--type-item,1.2rem)/var(--leading-item,1.22) Gloock,Georgia,serif;text-wrap:balance}.ds-item p{grid-area:description;margin:.28em 0 0;color:var(--muted,#c4ae99);text-wrap:pretty}.ds-item span{grid-area:price;align-self:baseline;color:var(--amber,#e4b881);font:650 var(--type-price,1.03rem)/var(--leading-label,1.3) \"Source Sans 3\",system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;padding-block-end:.12em;border-block-end:1px solid var(--bronze-rim,#694d38)}"
     }
   ],
   "narrative": {
