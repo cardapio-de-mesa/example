@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:cloudflare": "astro build --outDir dist/cloudflare && node scripts/prepare-cloudflare.mjs",
     "preview": "astro preview",
     "check": "tsc --noEmit"
   },
