@@ -90,6 +90,21 @@ for (const [width, height] of [[360, 800], [390, 844], [1440, 720]]) {
   });
 }
 
+test('o link direto marca a categoria mesmo quando a âncora usa o recuo inicial', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/#especiais');
+  const nav = page.getByRole('navigation', { name: 'Categorias do cardápio' });
+  await page.locator('#especiais').evaluate((section) => {
+    const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // Mobile CSS starts with 6.25rem of nav clearance, plus 1rem for the section.
+    window.scrollBy(0, section.getBoundingClientRect().top - 7.25 * rootFontSize);
+  });
+  await expect(nav.getByRole('link', { name: 'Especiais' })).toHaveAttribute('aria-current', 'location');
+
+  await page.locator('#doces').evaluate((section) => section.scrollIntoView());
+  await expect(nav.getByRole('link', { name: 'Doces' })).toHaveAttribute('aria-current', 'location');
+});
+
 test('consulta sem JavaScript e início por âncora', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 650 } });
   try {

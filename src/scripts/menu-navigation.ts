@@ -9,6 +9,8 @@ function enhanceNavigation(nav: HTMLElement) {
   });
   if (!categories.length) return;
 
+  // An initial fragment jump can use the CSS fallback before ResizeObserver measures the nav.
+  const initialAnchorOffset = parseFloat(getComputedStyle(categories[0].section).scrollMarginBlockStart) || 0;
   let current: HTMLAnchorElement | undefined;
   let frame = 0;
 
@@ -19,7 +21,8 @@ function enhanceNavigation(nav: HTMLElement) {
     const atBottom = scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
     const visibleSection = categories.findLast(({ section }) => {
       const { top } = section.getBoundingClientRect();
-      return top <= readingLine || (atBottom && top < innerHeight);
+      const initialFragment = section.matches(':target') && top <= initialAnchorOffset + 1;
+      return top <= readingLine || initialFragment || (atBottom && top < innerHeight);
     });
     const next = visibleSection?.link;
 
