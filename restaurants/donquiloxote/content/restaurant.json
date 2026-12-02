@@ -1,0 +1,13 @@
+{
+  "name": "DONQUILOXOTE",
+  "subtitle": "Pizzaria Artesanal",
+  "tagline": "Uma aventura de sabores em cada fatia.",
+  "locale": "pt-BR",
+  "currency": "BRL",
+  "information": [
+    "Pizzas salgadas e doces em tamanho grande.",
+    "Os preços são referentes à pizza inteira.",
+    "Ingredientes e disponibilidade devem ser confirmados com o estabelecimento.",
+    "Consulte a equipe sobre possíveis alterações e ingredientes adicionais."
+  ]
+}

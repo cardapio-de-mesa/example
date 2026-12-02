@@ -1,0 +1,48 @@
+---
+interface Product {
+  name: string;
+  description: string;
+  priceCents: number;
+  imageUrl?: string;
+  imageSmallUrl?: string;
+}
+
+interface Props {
+  category: {
+    id: string;
+    name: string;
+    products: Product[];
+  };
+  currency: Intl.NumberFormat;
+}
+
+const { category, currency } = Astro.props;
+const heading = `${category.id}-titulo`;
+---
+
+<section class="menu-category" id={category.id} aria-labelledby={heading} tabindex="-1">
+  <h2 class="category-title" id={heading}>{category.name}</h2>
+  <ul class="menu-items" role="list">
+    {category.products.map(({ name, description, priceCents, imageUrl, imageSmallUrl }) => (
+      <li class:list={['menu-item', { 'menu-item--illustrated': imageUrl }]}>
+        <h3>{name}</h3>
+        <span class="item-price">{currency.format(priceCents / 100)}</span>
+        <p class="item-description">{description}</p>
+        {imageUrl && (
+          <img
+            class="item-image pizza-image"
+            src={imageSmallUrl ?? imageUrl}
+            srcset={imageSmallUrl ? (`${imageSmallUrl} 160w, ${imageUrl} 256w`) : undefined}
+            sizes="(min-width: 74rem) 92px, (min-width: 60rem) 110px, (min-width: 27rem) 96px, 22vw"
+            width="256"
+            height="256"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+      </li>
+    ))}
+  </ul>
+</section>
+

@@ -1,0 +1,151 @@
+{
+  "categories": [
+    {
+      "id": "tradicionais",
+      "name": "Pizzas tradicionais",
+      "navLabel": "Tradicionais",
+      "products": [
+        {
+          "name": "Margherita",
+          "description": "Molho de tomate artesanal, muçarela, tomate fresco, manjericão e azeite.",
+          "priceCents": 4990,
+          "image": "food/margherita.webp"
+        },
+        {
+          "name": "Calabresa",
+          "description": "Muçarela, calabresa fatiada, cebola roxa e orégano.",
+          "priceCents": 4890,
+          "image": "food/calabresa.webp"
+        },
+        {
+          "name": "Mussarela",
+          "description": "Muçarela especial, molho de tomate artesanal e orégano.",
+          "priceCents": 4590,
+          "image": "food/mussarela.webp"
+        },
+        {
+          "name": "Portuguesa",
+          "description": "Muçarela, presunto, ovos, cebola, ervilha, azeitonas e orégano.",
+          "priceCents": 5490,
+          "image": "food/portuguesa.webp"
+        },
+        {
+          "name": "Frango com Catupiry",
+          "description": "Frango desfiado temperado, Catupiry, muçarela e orégano.",
+          "priceCents": 5490,
+          "image": "food/frango-com-catupiry.webp"
+        },
+        {
+          "name": "Quatro Queijos",
+          "description": "Muçarela, parmesão, provolone e gorgonzola.",
+          "priceCents": 5990,
+          "image": "food/quatro-queijos.webp"
+        }
+      ]
+    },
+    {
+      "id": "especiais",
+      "name": "Pizzas especiais",
+      "navLabel": "Especiais",
+      "products": [
+        {
+          "name": "Dom Quixote",
+          "description": "Muçarela, carne-seca desfiada, cebola caramelizada, cream cheese e toque de pimenta-do-reino.",
+          "priceCents": 6490,
+          "image": "food/dom-quixote.webp"
+        },
+        {
+          "name": "Sancho Pança",
+          "description": "Muçarela, linguiça artesanal, bacon crocante, cebola roxa e barbecue.",
+          "priceCents": 6290,
+          "image": "food/sancho-panca.webp"
+        },
+        {
+          "name": "La Mancha",
+          "description": "Muçarela, tomate-cereja, presunto de parma, rúcula fresca e lascas de parmesão.",
+          "priceCents": 6790,
+          "image": "food/la-mancha.webp"
+        },
+        {
+          "name": "Moinhos de Vento",
+          "description": "Muçarela, pepperoni, champignon, cebola roxa e molho especial da casa.",
+          "priceCents": 6390,
+          "image": "food/moinhos-de-vento.webp"
+        }
+      ]
+    },
+    {
+      "id": "doces",
+      "name": "Pizzas doces",
+      "navLabel": "Doces",
+      "products": [
+        {
+          "name": "Chocolate",
+          "description": "Chocolate ao leite derretido e granulado de chocolate.",
+          "priceCents": 4690,
+          "image": "desserts/chocolate.webp"
+        },
+        {
+          "name": "Chocolate com Morango",
+          "description": "Chocolate ao leite, morangos frescos e leite condensado.",
+          "priceCents": 5290,
+          "image": "desserts/chocolate-com-morango.webp"
+        },
+        {
+          "name": "Romeu e Julieta",
+          "description": "Muçarela, goiabada cremosa e toque de canela.",
+          "priceCents": 4890,
+          "image": "desserts/romeu-e-julieta.webp"
+        },
+        {
+          "name": "Banana com Canela",
+          "description": "Banana, doce de leite, açúcar e canela.",
+          "priceCents": 4790,
+          "image": "desserts/banana-com-canela.webp"
+        }
+      ]
+    },
+    {
+      "id": "bebidas",
+      "name": "Bebidas",
+      "navLabel": "Bebidas",
+      "products": [
+        {
+          "name": "Coca-Cola 350 ml",
+          "description": "Refrigerante em lata.",
+          "priceCents": 690,
+          "image": "drinks/coca-cola-350-ml.webp",
+          "animation": "cola-can"
+        },
+        {
+          "name": "Guaraná Antarctica 350 ml",
+          "description": "Refrigerante em lata.",
+          "priceCents": 650,
+          "image": "drinks/guarana-antartica-350-ml.webp",
+          "animation": "guarana-can"
+        },
+        {
+          "name": "Coca-Cola 1 L",
+          "description": "Refrigerante para compartilhar.",
+          "priceCents": 1190,
+          "image": "drinks/coca-cola-1-l.webp",
+          "animation": "cola-bottle"
+        },
+        {
+          "name": "Água mineral 500 ml",
+          "description": "Com ou sem gás.",
+          "priceCents": 400,
+          "image": "drinks/agua-mineral-500-ml.webp",
+          "animation": "water-bottle"
+        },
+        {
+          "name": "Suco natural 500 ml",
+          "description": "Laranja ou limão.",
+          "priceCents": 990,
+          "image": "drinks/suco-natural-500-ml.webp",
+          "animation": "orange"
+        }
+      ]
+    }
+  ]
+}
