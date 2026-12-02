@@ -9,5 +9,6 @@
     "Os preços são referentes à pizza inteira.",
     "Ingredientes e disponibilidade devem ser confirmados com o estabelecimento.",
     "Consulte a equipe sobre possíveis alterações e ingredientes adicionais."
-  ]
+  ],
+  "pizzaPriceNote": "Pizzas grandes. Preços por pizza inteira."
 }

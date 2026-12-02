@@ -1,48 +1,56 @@
 ---
-interface Product {
-  name: string;
-  description: string;
-  priceCents: number;
-  imageUrl?: string;
-  imageSmallUrl?: string;
-}
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { CatalogCategory, CatalogProduct } from '../lib/catalog';
+
+type IllustratedProduct = CatalogProduct & { illustration?: ImageMetadata };
 
 interface Props {
-  category: {
-    id: string;
-    name: string;
-    products: Product[];
-  };
+  category: Omit<CatalogCategory, 'products'> & { products: IllustratedProduct[] };
   currency: Intl.NumberFormat;
+  note?: string;
+  compact?: boolean;
+  spotlight?: { image: string; art: ImageMetadata };
 }
 
-const { category, currency } = Astro.props;
-const heading = `${category.id}-titulo`;
+const { category, currency, note, compact, spotlight } = Astro.props;
+const heading = category.id + '-titulo';
 ---
 
-<section class="menu-category" id={category.id} aria-labelledby={heading} tabindex="-1">
-  <h2 class="category-title" id={heading}>{category.name}</h2>
+<section class:list={['menu-category', { 'menu-category--drinks': compact }]}
+  id={category.id} aria-labelledby={heading} tabindex="-1">
+  <div class="category-heading">
+    <h3 class="category-title" id={heading}>{category.name}</h3>
+    {note && <p class="category-note">{note}</p>}
+  </div>
   <ul class="menu-items" role="list">
-    {category.products.map(({ name, description, priceCents, imageUrl, imageSmallUrl }) => (
-      <li class:list={['menu-item', { 'menu-item--illustrated': imageUrl }]}>
-        <h3>{name}</h3>
-        <span class="item-price">{currency.format(priceCents / 100)}</span>
-        <p class="item-description">{description}</p>
-        {imageUrl && (
-          <img
-            class="item-image pizza-image"
-            src={imageSmallUrl ?? imageUrl}
-            srcset={imageSmallUrl ? (`${imageSmallUrl} 160w, ${imageUrl} 256w`) : undefined}
-            sizes="(min-width: 74rem) 92px, (min-width: 60rem) 110px, (min-width: 27rem) 96px, 22vw"
-            width="256"
-            height="256"
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-        )}
-      </li>
-    ))}
+    {category.products.map(({ name, description, priceCents, illustration, image }) => {
+      const featuredArt = spotlight && spotlight.image === image ? spotlight.art : undefined;
+      return (
+        <li class:list={['menu-item', {
+          'menu-item--illustrated': illustration || featuredArt,
+          'menu-item--feature': featuredArt,
+        }]} id={featuredArt ? 'la-mancha' : undefined} tabindex={featuredArt ? '-1' : undefined} data-image-frame>
+          {featuredArt ? (
+            <div class="feature-plate">
+              <Image class="feature-image" src={featuredArt} widths={[400, 640, 960]}
+                sizes="(max-width: 767px) 90vw, 55vw" format="webp" quality={83}
+                alt="Ilustração da pizza La Mancha servida sobre uma travessa escura."
+                loading="lazy" decoding="async" data-watch-image />
+            </div>
+          ) : illustration && (
+            <div class="item-plate">
+              <Image class="item-image" src={illustration} width={compact ? 144 : 256}
+                format="webp" quality={76} alt="" loading="lazy" decoding="async" data-watch-image />
+            </div>
+          )}
+          <div class="item-copy">
+            <h4>{name}</h4>
+            <p class="item-description">{description}</p>
+          </div>
+          <span class="item-price">{currency.format(priceCents / 100)}</span>
+        </li>
+      );
+    })}
   </ul>
 </section>
-

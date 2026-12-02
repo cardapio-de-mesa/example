@@ -1,44 +1,42 @@
 ---
-import DrinksSection from '../components/DrinksSection.astro';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import MenuCategory from '../components/MenuCategory.astro';
+import { validateCatalog } from '../lib/catalog';
 import '../styles/donquiloxote.css';
 
-import ovenWide from '../../restaurants/donquiloxote/brand/interior/capa-forno.webp?url';
-import ovenMobile from '../../restaurants/donquiloxote/brand/interior/capa-forno-mobile.webp?url';
 import brandLogo from '../../restaurants/donquiloxote/brand/identity/donquiloxote-logo.webp';
+import heroArt from '../../restaurants/donquiloxote/brand/identity/la-mancha-forno.webp';
+import platedArt from '../../restaurants/donquiloxote/brand/identity/la-mancha-servida.webp';
 import menu from '../../restaurants/donquiloxote/content/products.json';
 import restaurant from '../../restaurants/donquiloxote/content/restaurant.json';
 
 const productDirectory = '../../restaurants/donquiloxote/products/';
-const illustrations = import.meta.glob<string>('../../restaurants/donquiloxote/products/*/*.webp', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
-const categories = menu.categories
-  .filter(({ products }) => products.length > 0)
-  .map((category) => ({
-    ...category,
-    products: category.products.map((product) => ({
-      ...product,
-      imageUrl: illustrations[productDirectory + product.image],
-      imageSmallUrl: illustrations[productDirectory + product.image.replace(/\.webp$/, '-small.webp')],
-    })),
-  }));
-const pizzaCategories = categories.filter((category) => category.id !== 'bebidas');
-const drinks = categories.find((category) => category.id === 'bebidas');
-const drinkCategory = drinks && {
-  ...drinks,
-  products: drinks.products.flatMap((item) =>
-    'animation' in item && typeof item.animation === 'string' ? [{ ...item, animation: item.animation }] : [],
-  ),
-};
+const illustrations = import.meta.glob<ImageMetadata>([
+  '../../restaurants/donquiloxote/products/{food,desserts,drinks}/*.webp',
+  '!../../restaurants/donquiloxote/products/**/*-small.webp',
+], { eager: true, import: 'default' });
+const spotlightImage = 'food/la-mancha.webp';
+const categories = validateCatalog(menu.categories).map((category) => ({
+  ...category,
+  products: category.products.map((product) => {
+    const illustration = product.image && illustrations[productDirectory + product.image];
+    if (product.image && !illustration) {
+      throw new Error('Imagem não encontrada para ' + product.name);
+    }
+    return { ...product, illustration: illustration || undefined };
+  }),
+}));
+const pizzas = categories.filter(({ id }) => id !== 'bebidas');
+const drinks = categories.find(({ id }) => id === 'bebidas');
+const spotlight = pizzas.flatMap(({ products }) => products).find(({ image }) => image === spotlightImage);
 const currency = new Intl.NumberFormat(restaurant.locale, {
   style: 'currency',
   currency: restaurant.currency,
 });
 const wordmark = restaurant.name[0] + restaurant.name.slice(1).toLowerCase();
-const fonts = `${import.meta.env.BASE_URL}fonts/`;
+const brandAlt = wordmark + ' · ' + restaurant.subtitle;
+const fonts = import.meta.env.BASE_URL + 'fonts/';
 ---
 
 <!doctype html>
@@ -46,61 +44,122 @@ const fonts = `${import.meta.env.BASE_URL}fonts/`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1A110E" />
-    <meta name="description" content={restaurant.tagline} />
-    <link rel="preload" href={`${fonts}gloock.woff2`} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={`${fonts}source-sans-3.woff2`} as="font" type="font/woff2" crossorigin />
-    <title>Cardápio · {restaurant.name}</title>
+    <meta name="theme-color" content="#120d0a" />
+    <meta name="description" content="Consulte as pizzas artesanais, bebidas, ingredientes e preços da Donquiloxote." />
+    <link rel="preload" href={fonts + 'gloock.woff2'} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fonts + 'source-sans-3.woff2'} as="font" type="font/woff2" crossorigin />
+    <title>Cardápio | {wordmark} Pizzaria</title>
   </head>
-  <body>
+  <body id="inicio">
     <a class="skip-link" href="#cardapio">Ir para o cardápio</a>
-    <header class="hero" id="inicio">
-      <picture class="hero-image">
-        <source media="(max-width: 40rem)" srcset={ovenMobile} />
-        <img src={ovenWide} width="1536" height="1024" alt="" fetchpriority="high" />
-      </picture>
-      <div class="shell hero-inner">
-        <div class="hero-copy">
-          <h1 translate="no">
-            <img class="hero-logo" src={brandLogo.src} width={brandLogo.width} height={brandLogo.height}
-              alt={`${wordmark} · ${restaurant.subtitle}`} />
-          </h1>
-          <p class="hero-tagline">{restaurant.tagline}</p>
-        </div>
+
+    <header class="masthead">
+      <div class="shell masthead-inner">
+        <a class="brand" href="#inicio" translate="no" aria-label={brandAlt} data-image-frame>
+          <Image src={brandLogo} width={228} format="webp" alt="" data-watch-image />
+          <span class="brand-fallback" aria-hidden="true">{wordmark}</span>
+        </a>
+        <nav class="masthead-links" aria-label="Atalhos">
+          {pizzas.length > 0 && <a href="#pizzas">Pizzas</a>}
+          {drinks && <a href="#bebidas">Bebidas</a>}
+        </nav>
       </div>
     </header>
 
-    {categories.length > 0 && (
-      <nav class="category-nav" aria-label="Categorias do cardápio" data-category-nav>
-        <div class="shell category-inner">
-          <ul class="category-links">
-          {categories.map(({ id, navLabel }) => (
-            <li><a href={`#${id}`}>{navLabel}</a></li>
-          ))}
-          </ul>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title">{restaurant.tagline}</h1>
+          {categories.length > 0 && (
+            <a class="menu-cta" href="#cardapio">
+              Ver cardápio
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 3.5v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          )}
         </div>
+
+        {spotlight && (
+          <figure class="hero-plate" data-image-frame>
+            <div class="hero-scene">
+              <Image class="hero-art" src={heroArt} widths={[640, 880, 1200, 1600]}
+                sizes="(max-width: 767px) 150vw, (max-width: 1370px) 90vw, 1280px"
+                format="webp" quality={83} alt="Ilustração dos ingredientes da pizza La Mancha suspensos sobre a massa."
+                loading="eager" fetchpriority="high" decoding="async" data-watch-image />
+              <ul class="ingredient-callouts" role="list" aria-label="Ingredientes da La Mancha">
+                <li>Rúcula fresca</li>
+                <li>Tomate-cereja</li>
+                <li>Presunto de parma</li>
+                <li>Parmesão</li>
+                <li>Muçarela</li>
+              </ul>
+            </div>
+            <figcaption>
+              <a class="plate-link" href="#la-mancha">
+                <span>{spotlight.name}</span>
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.45"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
+
+    {categories.length > 0 && (
+      <nav class="category-nav" id="categorias" aria-label="Categorias do cardápio" data-category-nav tabindex="-1">
+        <ul class="shell category-links">
+          {categories.map(({ id, navLabel }) => <li><a href={'#' + id}>{navLabel}</a></li>)}
+        </ul>
       </nav>
     )}
 
-    <main class="shell menu" id="cardapio" tabindex="-1">
-      <div class="menu-columns" data-pizza-clock>
-        {pizzaCategories.map((category) => <MenuCategory category={category} currency={currency} />)}
+    <main class="menu" id="cardapio" tabindex="-1">
+      <div class="shell">
+        <div class="menu-intro">
+          <h2>Cardápio</h2>
+          <div class="menu-notes">
+            <p>Imagens ilustrativas.</p>
+            <p>Confirme ingredientes e disponibilidade com a equipe.</p>
+          </div>
+        </div>
+        {pizzas.length > 0 && (
+          <section class="pizza-menu" id="pizzas" aria-label="Pizzas" tabindex="-1">
+            {pizzas.map((category) => (
+              <MenuCategory category={category} currency={currency}
+                note={restaurant.pizzaPriceNote}
+                spotlight={spotlight && { image: spotlightImage, art: platedArt }} />
+            ))}
+            <a class="text-link category-return" href="#cardapio">Voltar ao começo da carta</a>
+          </section>
+        )}
+        {drinks && <MenuCategory category={drinks} currency={currency} compact />}
       </div>
-      {drinkCategory?.products.length ? <DrinksSection category={drinkCategory} currency={currency} /> : null}
-
     </main>
 
     <footer class="site-footer">
       <div class="shell footer-inner">
-        <img class="footer-logo" src={brandLogo.src} width={brandLogo.width} height={brandLogo.height}
-          alt={`${wordmark} · ${restaurant.subtitle}`} loading="lazy" />
+        <Image class="footer-logo" src={brandLogo} width={228} format="webp"
+          alt={brandAlt} loading="lazy" />
+        <p class="footer-notes">Consulte a equipe sobre alterações e ingredientes adicionais.</p>
+        <a class="text-link" href="#inicio">Voltar ao início</a>
       </div>
     </footer>
 
     <script>
       import '../scripts/menu-navigation';
-      import '../scripts/catalog-motion';
+
+      document.querySelectorAll<HTMLImageElement>('[data-watch-image]').forEach((image) => {
+        const frame = image.closest('[data-image-frame]');
+        const showFallback = () => frame?.setAttribute('data-image-unavailable', '');
+
+        if (image.complete && image.naturalWidth === 0) showFallback();
+        else image.addEventListener('error', showFallback, { once: true });
+      });
     </script>
   </body>
 </html>
-

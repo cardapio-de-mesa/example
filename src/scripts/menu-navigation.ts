@@ -1,49 +1,31 @@
-const nav = document.querySelector<HTMLElement>('[data-category-nav]');
+const categoryNav = document.querySelector<HTMLElement>('[data-category-nav]');
 
-if (nav) {
-  enhanceCategoryNavigation(nav);
-}
+if (categoryNav) enhanceNavigation(categoryNav);
 
-function enhanceCategoryNavigation(nav: HTMLElement) {
-  const entries = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a')).flatMap((link) => {
+function enhanceNavigation(nav: HTMLElement) {
+  const categories = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a')).flatMap((link) => {
     const section = document.getElementById(link.hash.slice(1));
     return section ? [{ link, section }] : [];
   });
+  if (!categories.length) return;
 
-  if (entries.length === 0) return;
-
-  const twoColumns = window.matchMedia('(min-width: 60rem)');
-  let selected = entries.find(({ link }) => link.hash === window.location.hash);
   let current: HTMLAnchorElement | undefined;
   let frame = 0;
 
   function updateCurrent() {
     frame = 0;
+    const navBottom = Math.max(0, nav.getBoundingClientRect().bottom);
+    const readingLine = navBottom + 32;
+    const atBottom = scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
+    const visibleSection = categories.findLast(({ section }) => {
+      const { top } = section.getBoundingClientRect();
+      return top <= readingLine || (atBottom && top < innerHeight);
+    });
+    const next = visibleSection?.link;
 
-    const wide = entries.filter(({ section }) => section.hasAttribute('data-wide-category'));
-    const selectedPizza = selected && !wide.includes(selected) ? selected : entries[0];
-    const column = selectedPizza.section.getBoundingClientRect().left;
-    const candidates = twoColumns.matches
-      ? entries.filter(({ section }, index) =>
-        wide.includes(entries[index]) || Math.abs(section.getBoundingClientRect().left - column) < 3)
-      : entries;
-    const navBottom = Math.max(0, Math.min(nav.getBoundingClientRect().bottom, innerHeight / 3));
-    const readingLine = navBottom + 24;
-    const positioned = candidates.map((entry) => ({
-      entry,
-      top: entry.section.getBoundingClientRect().top,
-    }));
-    const atBottom = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
-    const selectedOnScreen = atBottom && positioned.find(({ entry, top }) =>
-      entry === selected && top >= navBottom && top < innerHeight,
-    );
-    const next = (
-      selectedOnScreen || positioned.findLast(({ top }) => top <= readingLine) || positioned[0]
-    ).entry.link;
-
-    if (next === current) return;
+    if (current === next) return;
     current?.removeAttribute('aria-current');
-    next.setAttribute('aria-current', 'location');
+    next?.setAttribute('aria-current', 'location');
     current = next;
   }
 
@@ -51,13 +33,18 @@ function enhanceCategoryNavigation(nav: HTMLElement) {
     if (!frame) frame = requestAnimationFrame(updateCurrent);
   }
 
-  window.addEventListener('hashchange', () => {
-    selected = entries.find(({ link }) => link.hash === window.location.hash);
-    scheduleUpdate();
-  });
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(([entry]) => {
+      const height = entry.borderBoxSize?.[0]?.blockSize ?? nav.offsetHeight;
+      const offset = getComputedStyle(nav).position === 'sticky' ? height : 0;
+      document.documentElement.style.setProperty('--nav-height', offset + 'px');
+      scheduleUpdate();
+    });
+    observer.observe(nav);
+  }
   window.addEventListener('scroll', scheduleUpdate, { passive: true });
   window.addEventListener('resize', scheduleUpdate);
+  window.addEventListener('hashchange', scheduleUpdate);
   window.addEventListener('pageshow', scheduleUpdate);
   scheduleUpdate();
 }
-
