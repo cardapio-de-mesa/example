@@ -2,8 +2,9 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { CatalogCategory, CatalogProduct } from '../lib/catalog';
+import steamTexture from '../../restaurants/donquiloxote/brand/identity/vapor-forno.webp';
 
-type IllustratedProduct = CatalogProduct & { illustration?: ImageMetadata };
+type IllustratedProduct = CatalogProduct & { anchor?: string; illustration?: ImageMetadata };
 
 interface Props {
   category: Omit<CatalogCategory, 'products'> & { products: IllustratedProduct[] };
@@ -30,24 +31,31 @@ const countLabel = productCount + ' ' + unit + (productCount === 1 ? '' : 's');
     <span class="category-readout">{countLabel}</span>
   </div>
   <ul class="menu-items" role="list">
-    {category.products.map(({ name, description, priceCents, illustration, image }) => {
+    {category.products.map(({ name, description, priceCents, illustration, image, anchor }) => {
       const featuredArt = spotlight && spotlight.image === image ? spotlight.art : undefined;
       return (
         <li class:list={['menu-item', {
           'menu-item--illustrated': illustration || featuredArt,
           'menu-item--feature': featuredArt,
-        }]} id={featuredArt ? 'la-mancha' : undefined} tabindex={featuredArt ? '-1' : undefined} data-image-frame>
+        }]} id={anchor} tabindex={anchor ? '-1' : undefined} data-product-anchor={anchor} data-image-frame>
           {featuredArt ? (
-            <div class="feature-plate">
-              <Image class="feature-image" src={featuredArt} widths={[400, 640, 960]}
-                sizes="(max-width: 767px) 90vw, 55vw" format="webp" quality={83}
+            <div class="feature-plate" data-steam-frame>
+              <Image class="feature-image" src={featuredArt} widths={[480, 720, 960, 1440]}
+                sizes="(max-width: 767px) 94vw, 56vw" format="webp" quality={91}
                 alt="Ilustração da pizza La Mancha servida sobre uma travessa escura."
                 loading="lazy" decoding="async" data-watch-image />
+              <div class="feature-steam" aria-hidden="true"
+                style={'--steam-texture: url("' + steamTexture.src + '")'}>
+                <span class="steam-wisp"></span>
+                <span class="steam-wisp"></span>
+                <span class="steam-wisp"></span>
+              </div>
             </div>
           ) : illustration && (
             <div class="item-plate">
               <Image class="item-image" src={illustration} width={compact ? 144 : 256}
-                format="webp" quality={76} alt="" loading="lazy" decoding="async" data-watch-image />
+                format="webp" quality={76} alt="" loading="lazy" decoding="async" data-watch-image
+                data-scroll-spin={compact ? undefined : ''} />
             </div>
           )}
           <h4 class="item-name">{name}</h4>

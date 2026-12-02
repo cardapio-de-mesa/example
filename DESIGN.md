@@ -12,7 +12,6 @@ colors:
   platter: "#241811"
   bronze-rim: "#694d38"
   bronze-grain: "#a17b59"
-  mask-opaque: "#000000"
 typography:
   display:
     fontFamily: "Gloock, Georgia, serif"
@@ -49,10 +48,18 @@ typography:
     fontSize: "0.875rem"
     lineHeight: 1.3
   nav-label:
-    fontFamily: "Source Sans 3, system-ui, sans-serif"
+    fontFamily: "Gloock, Georgia, serif"
     fontSize: "clamp(.9375rem, .9rem + .14vw, 1.0625rem)"
-    fontWeight: 600
+    fontWeight: 400
     lineHeight: 1.3
+  editorial-link:
+    fontFamily: "Gloock, Georgia, serif"
+    fontSize: "clamp(1rem, .94rem + .32vw, 1.15rem)"
+    lineHeight: 1.2
+  footer-note:
+    fontFamily: "Gloock, Georgia, serif"
+    fontSize: "clamp(1.05rem, 1rem + .38vw, 1.28rem)"
+    lineHeight: 1.45
   action:
     fontFamily: "Source Sans 3, system-ui, sans-serif"
     fontSize: "1rem"
@@ -78,11 +85,8 @@ spacing:
   edge: "clamp(1rem, 4.8vw, 4.5rem)"
 components:
   menu-cta:
-    backgroundColor: "{colors.amber}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.square}"
-    padding: "0.6rem 1.12rem"
-    height: "3.2rem"
+    textColor: "{colors.amber}"
+    height: "2.75rem"
 ---
 
 # Design System — Donquiloxote
@@ -93,11 +97,11 @@ O cavaleiro e as letras creme do cardápio impresso reaparecem sobre os tons esc
 
 ## Colors
 
-Creme identifica títulos e texto de maior destaque. Âmbar sinaliza preços, controles, foco e a categoria em consulta. Bronze escuro delimita as réguas e o bronze claro desenha suas graduações. Vermelho aparece nos filetes, e o bege mais suave nos ingredientes e nas notas. A carta usa o tom de madeira ligeiramente mais claro que a abertura. O preto opaco define a zona visível nas máscaras de imagem.
+Creme identifica títulos e texto de maior destaque. Âmbar sinaliza preços, foco e a categoria em consulta. Bronze delimita os filetes, e o bege mais suave aparece nos ingredientes e nas notas. A carta usa o tom de madeira ligeiramente mais claro que a abertura.
 
 ## Typography
 
-Gloock 400 dá voz à assinatura, ao título da carta, às categorias e aos nomes. A assinatura lidera a escala em cada largura. O nome La Mancha ganha destaque dentro da carta pelo tamanho da foto e por uma escala própria.
+Gloock 400 dá voz à assinatura, ao título da carta, aos atalhos de categoria e aos nomes. A assinatura lidera a escala em cada largura. O nome La Mancha ganha destaque dentro da carta pelo tamanho da foto e por uma escala própria.
 
 Source Sans 3 sustenta a consulta. As descrições usam entrelinha de 1,5 e ocupam até 58 caracteres de referência, com quebras adaptadas à largura disponível. Notas compartilham a mesma entrelinha. Ações e rótulos têm peso seminegrito, e os preços em âmbar usam números alinhados de largura tabular. As licenças OFL acompanham as duas fontes em [public/fonts](public/fonts/).
 
@@ -111,14 +115,17 @@ A luz da abertura revela a profundidade do forno e da comida. A La Mancha servid
 
 ## Shapes
 
-As bordas retas do botão e as divisórias retomam o impresso. Os círculos das pizzas vêm das próprias imagens.
+Os filetes dos links e as divisórias retomam o impresso. Os círculos das pizzas vêm das próprias imagens.
 
 ## Components
 
-- O acesso principal à carta é um link retangular âmbar com seta e foco visível.
-- A navegação de categorias usa uma faixa fixa. Um pino âmbar identifica a categoria atual e uma régua mostra a posição de rolagem dentro dela.
-- Os cabeçalhos têm um visor com a contagem real de produtos. Cada linha alinha nome, ingredientes e preço, e um filete de bronze marca a régua dos valores.
-- Na seção Especiais, a La Mancha ocupa toda a largura da lista com foto, descrição e preço em uma composição própria.
+- O acesso principal à carta é um link em Gloock com seta, filete de bronze e foco visível.
+- A abertura alterna as três pizzas de maior preço a cada oito segundos, com deslizamento horizontal no sentido da troca. As setas ladeiam a cena. A legenda leva ao item e divide a linha com a pausa.
+- O índice fixo usa Gloock e um ponto âmbar para identificar a categoria em leitura. Os cabeçalhos mostram a contagem como texto secundário.
+- Cada item alinha nome, ingredientes e preço. As miniaturas de pizza giram devagar e aceleram com a rolagem.
+- Na seção Especiais, a La Mancha ocupa toda a largura da lista com foto, descrição e preço. O vapor sobe da pizza e se dissipa acima da imagem.
+- Os atalhos do cabeçalho e a volta ao início usam Gloock e filetes finos. A nota do rodapé usa a mesma família com entrelinha de leitura.
+- Com movimento reduzido, a abertura exibe as pizzas montadas com troca manual. Miniaturas e foto da La Mancha ficam estáticas.
 
 ## Do's and Don'ts
 
