@@ -1,10 +1,12 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import MenuPrice from './MenuPrice.astro';
 
 interface Slide {
   id: string;
   name: string;
+  description: string;
   priceCents: number;
   base: ImageMetadata;
   crust?: ImageMetadata;
@@ -22,32 +24,71 @@ const sizes = '(max-width: 767px) 96vw, (max-width: 1440px) 55vw, 800px';
 
 <figure class="hero-plate" data-pizza-showcase data-interval="8000"
   aria-label="Pizzas em destaque">
-  <div class="hero-stage">
-    <div class="hero-scene" id="pizzas-em-destaque">
-      {slides.map(({ name, base, crust, layers }, index) => (
-        <div class="hero-slide" data-hero-slide data-active={index === 0 ? '' : undefined}
-          data-layered={layers.length ? '' : undefined}
-          data-image-frame aria-hidden={index > 0 ? 'true' : undefined}>
-          <div class="hero-artwork">
-            <div class="hero-base">
-              <Image class="hero-art" src={base} widths={[400, 640, 960]} sizes={sizes}
-                format="webp" quality={87} alt={'Ilustração da pizza ' + name + '.'}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                fetchpriority={index === 0 ? 'high' : 'low'} decoding="async" data-watch-image />
-              {crust && (
-                <Image class="hero-crust" src={crust} widths={[400, 640, 960]} sizes={sizes}
-                  format="webp" quality={83} alt="" loading="lazy" fetchpriority="low"
-                  decoding="async" aria-hidden="true" />
-              )}
-            </div>
-            {layers.map((layer, tier) => (
-              <Image class="hero-topping" src={layer} widths={[400, 640, 900]} sizes={sizes}
-                format="webp" quality={82} alt="" loading="lazy" fetchpriority="low" decoding="async"
-                style={'--tier:' + tier} aria-hidden="true" />
-            ))}
-          </div>
+  <figcaption class="hero-caption">
+    <div class="hero-flavor">
+      {slides.map(({ name, description, id, priceCents }, index) => (
+        <div class="hero-label" data-hero-label data-active={index === 0 ? '' : undefined}
+          inert={index !== 0}>
+          <a class="plate-link" href={'#' + id} aria-label={name} aria-describedby={'hero-price-' + id}>
+            <span class="hero-label-title">{name}
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5 14 14 5M7 5h7v7" stroke="currentColor" stroke-width="1.4"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <MenuPrice class="hero-price" id={'hero-price-' + id} currency={currency} priceCents={priceCents} />
+          </a>
+          <p class="hero-ingredients">{description}</p>
         </div>
       ))}
+    </div>
+    <div class="hero-actions">
+      <slot />
+      {slides.length > 1 && (
+        <button class="hero-pause" type="button" data-hero-toggle aria-label="Pausar animações" hidden>
+          <svg class="icon-pause" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M7 5v10m6-10v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-play" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m7 5 7 5-7 5V5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+          </svg>
+          <span data-hero-toggle-text>Pausar</span>
+        </button>
+      )}
+    </div>
+    <span class="visually-hidden" data-hero-announcement aria-live="polite"></span>
+  </figcaption>
+  <div class="hero-stage">
+    <div class="hero-scene" id="pizzas-em-destaque">
+      {slides.map(({ name, base, crust, layers }, index) => {
+        const Artwork = index === 0 ? 'div' : 'template';
+        return (
+          <div class="hero-slide" data-hero-slide data-active={index === 0 ? '' : undefined}
+            data-layered={layers.length ? '' : undefined}
+            data-image-frame aria-hidden={index > 0 ? 'true' : undefined}>
+            <Artwork>
+              <div class="hero-artwork">
+                <div class="hero-base">
+                  <Image class="hero-art" src={base} widths={[400, 640, 960]} sizes={sizes}
+                    format="webp" quality={87} alt={'Ilustração da pizza ' + name + '.'}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={index === 0 ? 'high' : 'low'} decoding="async" data-watch-image />
+                  {crust && (
+                    <Image class="hero-crust" src={crust} widths={[400, 640, 960]} sizes={sizes}
+                      format="webp" quality={83} alt="" loading="lazy" fetchpriority="low"
+                      decoding="async" aria-hidden="true" />
+                  )}
+                </div>
+                {layers.map((layer, tier) => (
+                  <Image class="hero-topping" src={layer} widths={[400, 640, 900]} sizes={sizes}
+                    format="webp" quality={82} alt="" loading="lazy" fetchpriority="low" decoding="async"
+                    style={'--tier:' + tier} aria-hidden="true" />
+                ))}
+              </div>
+            </Artwork>
+          </div>
+        );
+      })}
     </div>
     {slides.length > 1 && (
       <div class="hero-controls" data-hero-controls hidden>
@@ -66,34 +107,4 @@ const sizes = '(max-width: 767px) 96vw, (max-width: 1440px) 55vw, 800px';
       </div>
     )}
   </div>
-  <figcaption class="hero-caption">
-    <div class="hero-flavor">
-      {slides.map(({ name, id, priceCents }, index) => (
-        <div class="hero-label" data-hero-label data-active={index === 0 ? '' : undefined}
-          inert={index !== 0}>
-          <a class="plate-link" href={'#' + id} aria-label={name} aria-describedby={'hero-price-' + id}>
-            <span class="hero-label-title">{name}
-              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M5 14 14 5M7 5h7v7" stroke="currentColor" stroke-width="1.4"
-                  stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-            <span class="hero-price" id={'hero-price-' + id}>{currency.format(priceCents / 100)}</span>
-          </a>
-        </div>
-      ))}
-    </div>
-    {slides.length > 1 && (
-      <button class="hero-pause" type="button" data-hero-toggle aria-label="Pausar animações" hidden>
-        <svg class="icon-pause" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M7 5v10m6-10v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-        </svg>
-        <svg class="icon-play" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="m7 5 7 5-7 5V5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-        </svg>
-        <span data-hero-toggle-text>Pausar</span>
-      </button>
-    )}
-    <span class="visually-hidden" data-hero-announcement aria-live="polite"></span>
-  </figcaption>
 </figure>

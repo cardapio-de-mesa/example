@@ -18,7 +18,8 @@ function enhanceNavigation(nav: HTMLElement) {
   function updateCurrent() {
     frame = 0;
     const navBottom = Math.max(0, nav.getBoundingClientRect().bottom);
-    const readingLine = navBottom + 32;
+    const anchorInset = parseFloat(getComputedStyle(categories[0].section).scrollMarginBlockStart);
+    const readingLine = Math.max(navBottom + 32, anchorInset) + 1;
     const atBottom = scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
     const sectionIndex = categories.findLastIndex(({ section }) => {
       const { top } = section.getBoundingClientRect();

@@ -227,6 +227,7 @@ test('as setas laterais controlam o deslizamento horizontal nos dois sentidos', 
 
     for (const [button, direction] of [[next, 1], [previous, -1]] as const) {
       await button.click();
+      await expect(page.locator('.hero-label[data-active] a')).toHaveAccessibleName(direction === 1 ? 'Dom Quixote' : 'La Mancha');
       const incoming = stage.locator('[data-hero-slide][data-active]');
       const shift = await incoming.evaluate((element) => {
         const animation = element.getAnimations()[0];
@@ -324,5 +325,43 @@ test('consulta com texto ampliado a 200% em telas estreitas', async ({ page }) =
       const priceBox = await price.boundingBox();
       expect(priceBox!.y).toBeGreaterThanOrEqual(descriptionBox!.y + descriptionBox!.height);
     }
+  }
+});
+
+
+test('mantém o sabor visível enquanto a próxima imagem carrega', async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/*dom-quixote-base*', async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const label = page.locator('.hero-label[data-active] a');
+  const next = page.getByRole('button', { name: 'Próxima pizza' });
+  const request = page.waitForRequest((entry) => entry.url().includes('dom-quixote-base'));
+  await next.click();
+  await request;
+  await expect(label).toHaveAccessibleName('La Mancha');
+  await expect(page.getByRole('img', { name: 'Ilustração da pizza La Mancha.' })).toBeVisible();
+  release();
+  await expect(label).toHaveAccessibleName('Dom Quixote');
+});
+
+test('cabeçalho e categoria ativa acompanham o texto a 200%', async ({ page }) => {
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+    const heading = await page.locator('.masthead-signature').boundingBox();
+    const shortcuts = await page.getByRole('navigation', { name: 'Atalhos' }).boundingBox();
+    expect(heading!.width).toBeGreaterThan(0);
+    expect(heading!.y).toBeGreaterThanOrEqual(shortcuts!.y + shortcuts!.height);
+    const drinks = page.getByRole('navigation', { name: 'Categorias do cardápio' })
+      .getByRole('link', { name: 'Bebidas' });
+    await drinks.click();
+    await expect(drinks).toHaveAttribute('aria-current', 'location');
+    await expect(page.locator('#bebidas')).toBeFocused();
   }
 });

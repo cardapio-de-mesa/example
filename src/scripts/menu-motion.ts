@@ -16,6 +16,8 @@ function runShowcase(root: HTMLElement, pauseOven: ((paused: boolean) => void) |
   const slideMotion = new Map<HTMLElement, Animation>();
   const swapTiming = { duration: 560, easing: 'cubic-bezier(.22, .76, .26, 1)' };
   let current = 0;
+  let requested = 0;
+  let requestId = 0;
   let timer = 0;
   let inView = !('IntersectionObserver' in window);
   let paused = reducedMotion.matches;
@@ -23,7 +25,13 @@ function runShowcase(root: HTMLElement, pauseOven: ((paused: boolean) => void) |
   function prepare(slide: HTMLElement) {
     if (preparing.has(slide)) return;
     preparing.add(slide);
+    const deferred = slide.querySelector('template');
+    if (deferred) {
+      deferred.replaceWith(deferred.content.cloneNode(true));
+    }
     const images = Array.from(slide.querySelectorAll('img'));
+    const base = slide.querySelector<HTMLImageElement>('.hero-art');
+    base?.addEventListener('error', () => slide.setAttribute('data-image-unavailable', ''), { once: true });
     images.forEach((image) => { image.loading = 'eager'; });
     void Promise.allSettled(images.map((image) => image.decode())).then(() => {
       slide.setAttribute('data-ready', '');
@@ -33,22 +41,35 @@ function runShowcase(root: HTMLElement, pauseOven: ((paused: boolean) => void) |
 
   function schedule() {
     window.clearTimeout(timer);
-    if (paused || !inView || document.hidden || !slides[current].hasAttribute('data-ready')
+    if (requested !== current || paused || !inView || document.hidden || !slides[current].hasAttribute('data-ready')
       || root.querySelector('.hero-flavor:focus-within')) return;
     timer = window.setTimeout(() => select(current + 1), interval);
   }
 
-  function select(index: number, announce = false) {
+  async function select(index: number, announce = false) {
+    const direction = Math.sign(index - requested);
+    requested = (index + slides.length) % slides.length;
+    const ticket = ++requestId;
+    window.clearTimeout(timer);
+    if (requested === current) {
+      schedule();
+      return;
+    }
+    const incoming = slides[requested];
+    prepare(incoming);
+    const base = incoming.querySelector<HTMLImageElement>('.hero-art');
+    if (base && (!base.complete || !base.naturalWidth)) {
+      await base.decode().catch(() => incoming.setAttribute('data-image-unavailable', ''));
+    }
+    if (ticket !== requestId) return;
+
     const outgoing = slides[current];
-    const direction = Math.sign(index - current);
     const motion = !reducedMotion.matches && typeof outgoing.animate === 'function';
     const prior = getComputedStyle(outgoing);
     const exitStart = { transform: prior.transform, opacity: prior.opacity };
     clearSwap();
-    current = (index + slides.length) % slides.length;
-    const incoming = slides[current];
+    current = requested;
     if (motion) outgoing.setAttribute('data-leaving', '');
-    prepare(incoming);
     slides.forEach((slide, position) => {
       const active = position === current;
       slide.toggleAttribute('data-active', active);
@@ -109,7 +130,7 @@ function runShowcase(root: HTMLElement, pauseOven: ((paused: boolean) => void) |
   if (slides.length < 2) return;
 
   root.querySelectorAll<HTMLButtonElement>('[data-hero-step]').forEach((button) => {
-    button.addEventListener('click', () => select(current + Number(button.dataset.heroStep), true));
+    button.addEventListener('click', () => select(requested + Number(button.dataset.heroStep), true));
   });
   toggle?.addEventListener('click', () => {
     paused = !paused;

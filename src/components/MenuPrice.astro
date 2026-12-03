@@ -1,0 +1,15 @@
+---
+interface Props {
+  class: string;
+  id?: string;
+  currency: Intl.NumberFormat;
+  priceCents: number;
+}
+
+const { class: placement, id, currency, priceCents } = Astro.props;
+const parts = currency.formatToParts(priceCents / 100);
+---
+
+<span class:list={['menu-price', placement]} id={id}>{parts.map(({ type, value }) => (
+  type === 'currency' ? <span class="price-currency">{value}</span> : value
+))}</span>
