@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { CatalogProduct } from '../lib/catalog';
+import PizzaCarouselControls from './PizzaCarouselControls.astro';
+
+interface Props {
+  products: (CatalogProduct & { anchor: string; art: ImageMetadata })[];
+  currency: Intl.NumberFormat;
+}
+
+const { products, currency } = Astro.props;
+const [first] = products;
+const dishPrice = (cents: number) => currency.format(cents / 100);
+---
+<div class="serving" data-serving data-carousel>
+  <div class="serving-frame">
+    <div class="serving-wheel" data-scroll-spin>
+      <Image src={first.art} width={384} format="webp" quality={84} alt="" loading="lazy"
+        decoding="async" data-serving-image />
+    </div>
+  </div>
+  <div class="serving-copy">
+    <div data-serving-copy>
+      <div>
+        <h3 data-serving-name>{first.name}</h3>
+        <p class="menu-price serving-price" data-serving-price>{dishPrice(first.priceCents)}</p>
+        <p class="serving-description" data-serving-description>{first.description}</p>
+      </div>
+      {products.map(product => (
+        <div class="serving-measure" aria-hidden="true">
+          <h3>{product.name}</h3>
+          <p class="menu-price serving-price">{dishPrice(product.priceCents)}</p>
+          <p class="serving-description">{product.description}</p>
+        </div>
+      ))}
+    </div>
+    <PizzaCarouselControls />
+    <p data-serving-feedback class="serving-feedback"></p>
+    <p class="visually-hidden" role="status" data-serving-status></p>
+  </div>
+  {products.map(product => (
+    <template data-serving-dish data-name={product.name} data-price={dishPrice(product.priceCents)}
+      data-description={product.description}>
+      <Image src={product.art} width={384} format="webp" quality={84} alt="" decoding="async" loading="eager" data-serving-image />
+    </template>
+  ))}
+</div>

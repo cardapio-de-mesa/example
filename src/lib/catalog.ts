@@ -12,6 +12,11 @@ export interface CatalogCategory {
   products: CatalogProduct[];
 }
 
+export function productAnchor(name: string) {
+  return name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 export function validateCatalog(categories: CatalogCategory[]) {
   const ids = new Set<string>(['inicio', 'categorias', 'cardapio', 'pizzas']);
 

@@ -1,58 +1,83 @@
 const categoryNav = document.querySelector<HTMLElement>('[data-category-nav]');
+const cover = document.querySelector<HTMLElement>('[data-cover]');
+if (categoryNav && cover) enhanceNavigation(categoryNav, cover);
 
-if (categoryNav) enhanceNavigation(categoryNav);
-
-function enhanceNavigation(nav: HTMLElement) {
-  const categories = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a')).flatMap((link) => {
+function enhanceNavigation(nav: HTMLElement, cover: HTMLElement) {
+  const links = nav.querySelector<HTMLElement>('.category-links');
+  const indicator = nav.querySelector<HTMLElement>('.category-indicator');
+  if (!links || !indicator) return;
+  const entries = [...links.querySelectorAll<HTMLAnchorElement>('a')].flatMap(link => {
     const section = document.getElementById(link.hash.slice(1));
     return section ? [{ link, section }] : [];
   });
-  if (!categories.length) return;
+  if (!entries.length) return;
 
-  // An initial fragment jump can use the CSS fallback before ResizeObserver measures the nav.
-  const initialAnchorOffset = parseFloat(getComputedStyle(categories[0].section).scrollMarginBlockStart) || 0;
-  const menu = document.getElementById('cardapio');
-  let currentIndex = -1;
+  const desktop = matchMedia('(min-width: 960px)');
+  let current = -1;
   let frame = 0;
+  let forceMeasure = true;
+  let snapped = 0;
+  let lastNavHeight = 0;
 
-  function updateCurrent() {
+  function update() {
     frame = 0;
-    const navBottom = Math.max(0, nav.getBoundingClientRect().bottom);
-    const anchorInset = parseFloat(getComputedStyle(categories[0].section).scrollMarginBlockStart);
-    const readingLine = Math.max(navBottom + 32, anchorInset) + 1;
-    const atBottom = scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
-    const sectionIndex = categories.findLastIndex(({ section }) => {
+    const coverBox = cover.getBoundingClientRect();
+    const compact = desktop.matches && coverBox.top < -Math.min(150, coverBox.height / 4);
+    const changedMode = nav.hasAttribute('data-compact') !== compact;
+    if (changedMode) nav.toggleAttribute('data-compact', compact);
+
+    const vertical = desktop.matches && !compact;
+    const navBox = nav.getBoundingClientRect();
+    const navHeight = vertical ? 54 : Math.ceil(navBox.height);
+    const readingLine = Math.max(navHeight + 29, vertical ? 0 : navBox.bottom + 29);
+    const lastScreen = scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
+    const selected = entries.findLastIndex(({ section }) => {
       const { top } = section.getBoundingClientRect();
-      const initialFragment = section.matches(':target') && top <= initialAnchorOffset + 1;
-      return top <= readingLine || initialFragment || (atBottom && top < innerHeight);
+      return top <= readingLine || (lastScreen && top < innerHeight);
     });
-    const atMenuStart = menu && menu.getBoundingClientRect().top <= readingLine;
-    const nextIndex = sectionIndex < 0 && atMenuStart ? 0 : sectionIndex;
+    const target = entries[selected]?.link;
+    const rail = links?.getBoundingClientRect();
+    const item = target?.getBoundingClientRect();
 
-    if (currentIndex !== nextIndex) {
-      const previous = categories[currentIndex];
-      previous?.link.removeAttribute('aria-current');
-      categories[nextIndex]?.link.setAttribute('aria-current', 'location');
-      currentIndex = nextIndex;
+    if (lastNavHeight !== navHeight) {
+      document.documentElement.style.setProperty('--nav-height', navHeight + 'px');
+      lastNavHeight = navHeight;
     }
+    if (current !== selected) {
+      entries[current]?.link.removeAttribute('aria-current');
+      target?.setAttribute('aria-current', 'location');
+      nav.toggleAttribute('data-current', Boolean(target));
+    }
+    if (indicator && item && rail && (current !== selected || forceMeasure || changedMode)) {
+      if (current === -1 || forceMeasure || changedMode) {
+        nav.setAttribute('data-instant', '');
+        cancelAnimationFrame(snapped);
+        snapped = requestAnimationFrame(() => requestAnimationFrame(() => nav.removeAttribute('data-instant')));
+      }
+      const offset = vertical ? { x: -5, y: item.top - rail.top, size: item.height }
+        : { x: item.left - rail.left, y: item.bottom - rail.top - 3, size: item.width };
+      indicator.style.setProperty('--indicator-x', offset.x + 'px');
+      indicator.style.setProperty('--indicator-y', offset.y + 'px');
+      indicator.style.setProperty('--indicator-size', String(offset.size));
+    }
+    forceMeasure = false;
+    current = selected;
   }
 
-  function scheduleUpdate() {
-    if (!frame) frame = requestAnimationFrame(updateCurrent);
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update);
   }
 
-  if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(([entry]) => {
-      const height = entry.borderBoxSize?.[0]?.blockSize ?? nav.offsetHeight;
-      const offset = getComputedStyle(nav).position === 'sticky' ? height : 0;
-      document.documentElement.style.setProperty('--nav-height', offset + 'px');
-      scheduleUpdate();
-    });
-    observer.observe(nav);
+  function resize() {
+    forceMeasure = true;
+    schedule();
   }
-  window.addEventListener('scroll', scheduleUpdate, { passive: true });
-  window.addEventListener('resize', scheduleUpdate);
-  window.addEventListener('hashchange', scheduleUpdate);
-  window.addEventListener('pageshow', scheduleUpdate);
-  scheduleUpdate();
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('hashchange', schedule);
+  window.addEventListener('pageshow', resize);
+  window.addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(nav);
+  void document.fonts.ready.then(resize);
+  schedule();
 }

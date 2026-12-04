@@ -1,0 +1,136 @@
+.cover-visual {
+  align-items: end;
+  min-block-size: calc(clamp(14rem, 76vw, 22.5rem) + 2rem);
+  padding-block-end: .3rem;
+  overflow: clip;
+}
+.cover-peel {
+  position: absolute;
+  inset: auto auto -2.8% 50%;
+  translate: -50% 0;
+  inline-size: 106%;
+  max-inline-size: none;
+  filter: drop-shadow(5px 10px 10px #24140f68);
+}
+.cover-controls {
+  grid-area: 4 / 1;
+  justify-self: start;
+  margin: -.2rem var(--edge) 1rem;
+  color: var(--wine);
+}
+.pizza-controls {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+.pizza-controls button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid currentColor;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: translate 160ms var(--tabs-ease), background-color 160ms;
+}
+.pizza-controls button:hover { background-color: color-mix(in srgb, currentColor 13%, transparent); }
+.pizza-controls button:active { translate: 0 2px; }
+.pizza-controls [data-carousel-toggle] { border-color: transparent; }
+[data-carousel-toggle]:not([data-play]) [data-play-icon],
+[data-carousel-toggle][data-play] [data-pause-icon] { display: none; }
+
+.menu-item.has-art {
+  grid-template-columns: minmax(0, 1fr) clamp(80px, 24vw, 136px);
+  grid-template-areas: 'name image' 'price image' 'description image';
+  align-content: start;
+  align-items: start;
+  row-gap: .2rem;
+}
+.has-art .item-name { grid-area: name; }
+.has-art .item-price { grid-area: price; justify-self: start; }
+.has-art .item-description { grid-area: description; margin-block-start: 0; }
+.item-pizza {
+  position: relative;
+  grid-area: image;
+  align-self: center;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+}
+.item-pizza img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  filter: drop-shadow(2px 4px 5px #3b201341);
+}
+.pizza-steam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pizza-steam::before, .pizza-steam::after {
+  content: '';
+  position: absolute;
+  inset: auto 23% 41% auto;
+  inline-size: 47%;
+  block-size: 92%;
+  background: url('../../restaurants/donquiloxote/brand/identity/vapor-forno.webp') center bottom / contain no-repeat;
+  mask-image: linear-gradient(transparent, black 30% 90%, transparent);
+  filter: brightness(.82) sepia(.12) drop-shadow(0 1px 2px #5731218a);
+  transform-origin: center bottom;
+  opacity: .22;
+}
+.pizza-steam::after {
+  inset: auto auto 37% 15%;
+  scale: -1 1;
+  opacity: .13;
+}
+[data-steaming] .pizza-steam::before { animation: pizza-vapor 5.8s var(--vapor-delay, -2s) linear infinite; }
+[data-steaming] .pizza-steam::after { animation: pizza-vapor 7s -4.4s linear infinite; }
+.menu-item:nth-child(2n) { --vapor-delay: -3.25s; }
+.menu-item:nth-child(3n) { --vapor-delay: -.85s; }
+@keyframes pizza-vapor {
+  0% { opacity: 0; transform: translate(0, 13%) scale(.45, .49) rotate(-4deg); }
+  27% { opacity: .64; transform: translate(0, 1%) scale(.62, .7) rotate(1deg); }
+  55% { opacity: .51; transform: translate(-3%, -11%) scale(.82, .93) rotate(8deg); }
+  100% { opacity: 0; transform: translate(-26%, -48%) scale(1.12, 1.25) rotate(13deg); }
+}
+.serving-wheel { inline-size: 100%; block-size: 100%; }
+.serving-actions { color: var(--gold); }
+[data-serving-copy] { display: grid; }
+[data-serving-copy] > div { grid-area: 1 / 1; }
+.serving-measure { visibility: hidden; user-select: none; }
+
+@media (max-width: 959px) {
+  .cover[data-dish="moinhos-de-vento"] .cover-title-dish {
+    font-size: .66em;
+    min-block-size: 1.485em;
+  }
+}
+
+@media (min-width: 960px) {
+  .cover-visual { min-block-size: 0; padding: 0; }
+  .cover-controls { grid-area: auto; margin: .65rem 0 0; }
+  .cover[data-dish="moinhos-de-vento"] .cover-title-dish {
+    font-size: .72em;
+    max-inline-size: 7.7ch;
+    min-block-size: 2.34em;
+  }
+  :is(.tradicionais, .especiais, .doces) .menu-items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2.5rem;
+  }
+  .menu-item.has-art {
+    grid-template-columns: minmax(0, 1fr) auto clamp(88px, 11vw, 168px);
+    grid-template-areas: 'name price image' 'description description image';
+  }
+  .has-art .item-price { justify-self: end; align-self: baseline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pizza-controls button, .pizza-steam::before, .pizza-steam::after { animation: none; transition: none; }
+  .pizza-controls button:active { translate: none; }
+}

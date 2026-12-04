@@ -1,0 +1,172 @@
+---
+import { getImage, Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import MenuCategory from '../../components/MenuCategory.astro';
+import MenuPrice from '../../components/MenuPrice.astro';
+import ServingPlate from '../../components/ServingPlate.astro';
+import PizzaCarouselControls from '../../components/PizzaCarouselControls.astro';
+import { productAnchor, validateCatalog } from '../../lib/catalog';
+import '../../styles/carta-aberta.css';
+import '../../styles/pizza-scenes.css';
+
+import logo from '../../../restaurants/donquiloxote/brand/identity/donquiloxote-logo.webp';
+import coverPizza from '../../../restaurants/donquiloxote/brand/identity/la-mancha-carta.webp';
+import domPizza from '../../../restaurants/donquiloxote/brand/identity/dom-quixote-carta.webp';
+import sanchoPizza from '../../../restaurants/donquiloxote/brand/identity/sancho-panca-carta.webp';
+import peel from '../../../restaurants/donquiloxote/brand/identity/pa-de-pizza.webp';
+import menu from '../../../restaurants/donquiloxote/content/products.json';
+import restaurant from '../../../restaurants/donquiloxote/content/restaurant.json';
+
+const images = import.meta.glob<ImageMetadata>(
+  ['../../../restaurants/donquiloxote/products/{food,desserts}/*.webp',
+    '!../../../restaurants/donquiloxote/products/**/*-small.webp'],
+  { eager: true, import: 'default' },
+);
+const categories = validateCatalog(menu.categories).map(category => ({
+  ...category,
+  products: category.products.map(product => ({
+    ...product,
+    anchor: productAnchor(product.name),
+    art: product.image ? images['../../../restaurants/donquiloxote/products/' + product.image] : undefined,
+  })),
+}));
+const specials = categories.find(category => category.id === 'especiais');
+const coverDish = specials?.products.find(product => product.anchor === 'la-mancha');
+if (!coverDish) throw new Error('A abertura requer a pizza La Mancha no catálogo.');
+const coverArt: Record<string, ImageMetadata> = { 'la-mancha': coverPizza, 'dom-quixote': domPizza, 'sancho-panca': sanchoPizza };
+const coverDishes = [coverDish.anchor, ...(specials?.products ?? []).filter(product => product !== coverDish).map(product => product.anchor)].flatMap(anchor => {
+  const dish = specials?.products.find(product => product.anchor === anchor);
+  const art = coverArt[anchor] ?? dish?.art;
+  return dish && art ? [{ ...dish, art }] : [];
+});
+const coverWidths = [320, 480, 680, 920];
+const coverSizes = '(max-width: 519px) 76vw, (max-width: 959px) 335px, 44vw';
+const servingDishes = (specials?.products ?? []).flatMap(product => {
+  const art = product === coverDish ? coverPizza : product.art;
+  return art ? [{ ...product, art }] : [];
+});
+const firstPages = ['tradicionais', 'especiais', 'bebidas'].flatMap(id => {
+  const category = categories.find(category => category.id === id);
+  return category ? [{ label: category.navLabel, product: category.products[0] }] : [];
+});
+const currency = new Intl.NumberFormat(restaurant.locale, { style: 'currency', currency: restaurant.currency });
+const formatPrice = (cents: number) => currency.format(cents / 100);
+const brandName = 'Donquiloxote Pizzaria';
+const brandStamp = await getImage({ src: logo, width: 256, format: 'webp' });
+---
+<!doctype html>
+<html lang={restaurant.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f1e4cb" />
+    <meta name="description" content="Consulte o cardápio da Donquiloxote Pizzaria, com ingredientes e preços de pizzas artesanais e bebidas." />
+    <title>Cardápio | Donquiloxote Pizzaria</title>
+    <link rel="preload" href="/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body id="inicio">
+    <a class="skip-link" href="#cardapio">Ir para o cardápio</a>
+    <div class="book">
+      <header class="masthead">
+        <a class="brand" href="#inicio" aria-label={brandName} translate="no" style={`--brand-mark: url("${brandStamp.src}")`}>
+          <Image src={logo} width={256} format="webp" alt="" />
+          <span class="brand-fallback" aria-hidden="true">Donquiloxote</span>
+        </a>
+      </header>
+      <nav class="category-nav" id="categorias" aria-label="Categorias do cardápio" data-category-nav>
+        <p class="nav-title" aria-hidden="true">Sumário</p>
+        <ul class="category-links" role="list">
+          <li class="category-indicator" aria-hidden="true"></li>
+          {categories.map(({ id, navLabel }) => <li><a href={'#' + id}>{navLabel}</a></li>)}
+        </ul>
+      </nav>
+      <section class="cover" aria-labelledby="cover-title" data-cover data-carousel data-dish={coverDish.anchor}>
+        <div class="cover-copy">
+          <h1 id="cover-title"><span class="cover-title-prefix">A Carta de</span>{' '}<span class="cover-title-dish" data-cover-name>{coverDish.name}</span></h1>
+          <a class="cover-value" href={'#' + coverDish.anchor} data-cover-link
+            aria-label={coverDish.name + ', ' + currency.format(coverDish.priceCents / 100) + '. Ver na carta'}>
+            <span class="menu-price cover-price" data-cover-price>{formatPrice(coverDish.priceCents)}</span>
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="M10 3v13m-5-5 5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <p class="cover-ingredients">
+            <span data-cover-description>{coverDish.description}</span>
+            {coverDishes.map(dish => <span class="cover-measure" aria-hidden="true">{dish.description}</span>)}
+          </p>
+          {coverDishes.length > 1 && <PizzaCarouselControls cover />}
+        </div>
+        <div class="cover-visual">
+          <div class="cover-dish">
+            <Image src={peel} format="webp" quality={85} alt="" decoding="async" class="cover-peel" />
+            <Image src={coverPizza} widths={coverWidths}
+              sizes={coverSizes}
+              width={1280} format="webp" quality={87} alt={'Ilustração da pizza ' + coverDish.name + '.'}
+              fetchpriority="high" loading="eager" decoding="async" data-cover-image />
+            <span class="cover-fallback">Imagem indisponível.</span>
+          </div>
+        </div>
+        <p class="visually-hidden" role="status" data-cover-status></p>
+        {coverDishes.map(dish => (
+          <template data-cover-dish data-anchor={dish.anchor} data-name={dish.name}
+            data-price={formatPrice(dish.priceCents)} data-description={dish.description}>
+            <Image src={dish.art} widths={coverWidths} sizes={coverSizes} width={dish.art.width} format="webp"
+              quality={87} loading="eager" decoding="async" alt="" data-cover-image />
+          </template>
+        ))}
+      </section>
+
+      <main class="menu" id="cardapio" tabindex="-1" aria-label="Carta completa">
+        <div class="first-pages wrap">
+          {firstPages.map(({ label, product }) => (
+            <article>
+              <h2>{label}</h2>
+              <div class="first-page-item">
+                <a href={'#' + product.anchor}>{product.name}</a>
+                <MenuPrice class="item-price" currency={currency} priceCents={product.priceCents} />
+              </div>
+              <p>{product.description}</p>
+            </article>
+          ))}
+        </div>
+        <div id="pizzas" tabindex="-1">
+          {categories.filter(category => category.id !== 'bebidas').map(category => (
+            <MenuCategory category={category} currency={currency} note={restaurant.pizzaPriceNote}>
+              {category.id === 'especiais' && servingDishes.length > 1 && <ServingPlate products={servingDishes} currency={currency} />}
+            </MenuCategory>
+          ))}
+        </div>
+        {categories.filter(category => category.id === 'bebidas').map(category =>
+          <MenuCategory category={category} currency={currency} />
+        )}
+      </main>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <a class="brand" href="#inicio" aria-label={brandName} translate="no">
+          <Image src={logo} width={256} format="webp" alt="" loading="lazy" data-watch-image />
+          <span class="brand-fallback" aria-hidden="true">Donquiloxote</span>
+        </a>
+        <div class="footer-copy">
+          <p>Imagens ilustrativas.</p>
+          <p>Confirme ingredientes e disponibilidade com a equipe.</p>
+          <a href="#inicio">Voltar ao início</a>
+        </div>
+      </div>
+    </footer>
+    </div>
+    <script>
+      import '../../scripts/menu-navigation';
+      import '../../scripts/serve-pizza';
+      import '../../scripts/cover-motion';
+      import { runOvenMotion } from '../../scripts/oven-motion';
+      runOvenMotion();
+      document.querySelectorAll<HTMLImageElement>('img[data-watch-image], .brand img').forEach(image => {
+        const failed = () => image.closest('.brand')?.setAttribute('data-image-unavailable', '');
+        if (image.complete && !image.naturalWidth) failed();
+        else image.addEventListener('error', failed, { once: true });
+      });
+    </script>
+  </body>
+</html>

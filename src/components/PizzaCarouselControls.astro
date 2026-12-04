@@ -1,0 +1,26 @@
+---
+interface Props {
+  cover?: boolean;
+}
+const { cover = false } = Astro.props;
+---
+<div class:list={['pizza-controls', cover ? 'cover-controls' : 'serving-actions']}
+  role="group" aria-label={cover ? 'Pizzas da capa' : 'Destaque de especiais'} data-carousel-controls hidden>
+  <button type="button" data-carousel-step="-1" aria-label={cover ? 'Pizza anterior da capa' : 'Pizza anterior'}>
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="m12 4-6 6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <button type="button" data-carousel-toggle aria-label="Pausar troca automática">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path data-pause-icon d="M7 5v10m6-10v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path data-play-icon d="m7 4 8 6-8 6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <button type="button" data-carousel-step="1" data-cover-next={cover || undefined} data-serve={!cover || undefined}
+    aria-label={cover ? 'Próxima pizza da capa' : 'Próxima pizza'}>
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="m8 4 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</div>
