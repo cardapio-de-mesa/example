@@ -4,14 +4,6 @@
   padding-block-end: .3rem;
   overflow: clip;
 }
-.cover-peel {
-  position: absolute;
-  inset: auto auto -2.8% 50%;
-  translate: -50% 0;
-  inline-size: 106%;
-  max-inline-size: none;
-  filter: drop-shadow(5px 10px 10px #24140f68);
-}
 .cover-controls {
   grid-area: 4 / 1;
   justify-self: start;
@@ -73,7 +65,7 @@
 .pizza-steam::before, .pizza-steam::after {
   content: '';
   position: absolute;
-  inset: auto 23% 41% auto;
+  inset: auto 23% 47% auto;
   inline-size: 47%;
   block-size: 92%;
   background: url('../../restaurants/donquiloxote/brand/identity/vapor-forno.webp') center bottom / contain no-repeat;
@@ -83,7 +75,7 @@
   opacity: .22;
 }
 .pizza-steam::after {
-  inset: auto auto 37% 15%;
+  inset: auto auto 44% 15%;
   scale: -1 1;
   opacity: .13;
 }

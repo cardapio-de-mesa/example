@@ -12,11 +12,15 @@ interface Props {
 const { products, currency } = Astro.props;
 const [first] = products;
 const dishPrice = (cents: number) => currency.format(cents / 100);
+const servingWidths = (width: number) => [320, 480, 640].filter(size => size < width).concat(width);
+const servingSizes = '(min-width: 960px) 324px, (min-width: 560px) 266px, min(52vw, 205px)';
 ---
 <div class="serving" data-serving data-carousel>
   <div class="serving-frame">
     <div class="serving-wheel" data-scroll-spin>
-      <Image src={first.art} width={384} format="webp" quality={84} alt="" loading="lazy"
+      <Image src={first.art} width={Math.min(480, first.art.width)}
+        widths={servingWidths(first.art.width)} sizes={servingSizes}
+        format="webp" quality={89} alt="" loading="lazy"
         decoding="async" data-serving-image />
     </div>
   </div>
@@ -42,7 +46,9 @@ const dishPrice = (cents: number) => currency.format(cents / 100);
   {products.map(product => (
     <template data-serving-dish data-name={product.name} data-price={dishPrice(product.priceCents)}
       data-description={product.description}>
-      <Image src={product.art} width={384} format="webp" quality={84} alt="" decoding="async" loading="eager" data-serving-image />
+      <Image src={product.art} width={Math.min(480, product.art.width)}
+        widths={servingWidths(product.art.width)} sizes={servingSizes}
+        format="webp" quality={89} alt="" decoding="async" loading="eager" data-serving-image />
     </template>
   ))}
 </div>

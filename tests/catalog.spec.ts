@@ -199,7 +199,8 @@ test('a capa avança a cada ciclo e as setas percorrem as quatro especiais no ce
   try {
     await page.goto(baseURL + '/exemplo/');
     const cover = page.locator('[data-cover]');
-    await expect(cover.locator('.cover-peel')).toBeVisible();
+    await expect(cover.locator('.cover-visual img')).toHaveCount(1);
+    await expect(cover.locator('[data-cover-image]')).toHaveAttribute('src', /la-mancha-carta-pa/);
     await expect(cover).toHaveAttribute('data-dish', 'dom-quixote', { timeout: 5500 });
     await cover.getByRole('button', { name: 'Pausar troca automática' }).tap();
     const previous = cover.getByRole('button', { name: 'Pizza anterior da capa' });

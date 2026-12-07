@@ -10,10 +10,10 @@ import '../../styles/carta-aberta.css';
 import '../../styles/pizza-scenes.css';
 
 import logo from '../../../restaurants/donquiloxote/brand/identity/donquiloxote-logo.webp';
-import coverPizza from '../../../restaurants/donquiloxote/brand/identity/la-mancha-carta.webp';
-import domPizza from '../../../restaurants/donquiloxote/brand/identity/dom-quixote-carta.webp';
-import sanchoPizza from '../../../restaurants/donquiloxote/brand/identity/sancho-panca-carta.webp';
-import peel from '../../../restaurants/donquiloxote/brand/identity/pa-de-pizza.webp';
+import laManchaOnPeel from '../../../restaurants/donquiloxote/brand/identity/la-mancha-carta-pa.webp';
+import domQuixoteOnPeel from '../../../restaurants/donquiloxote/brand/identity/dom-quixote-carta-pa.webp';
+import sanchoPancaOnPeel from '../../../restaurants/donquiloxote/brand/identity/sancho-panca-carta-pa.webp';
+import moinhosOnPeel from '../../../restaurants/donquiloxote/brand/identity/moinhos-de-vento-carta-pa.webp';
 import menu from '../../../restaurants/donquiloxote/content/products.json';
 import restaurant from '../../../restaurants/donquiloxote/content/restaurant.json';
 
@@ -31,18 +31,23 @@ const categories = validateCatalog(menu.categories).map(category => ({
   })),
 }));
 const specials = categories.find(category => category.id === 'especiais');
-const coverDish = specials?.products.find(product => product.anchor === 'la-mancha');
-if (!coverDish) throw new Error('A abertura requer a pizza La Mancha no catálogo.');
-const coverArt: Record<string, ImageMetadata> = { 'la-mancha': coverPizza, 'dom-quixote': domPizza, 'sancho-panca': sanchoPizza };
-const coverDishes = [coverDish.anchor, ...(specials?.products ?? []).filter(product => product !== coverDish).map(product => product.anchor)].flatMap(anchor => {
-  const dish = specials?.products.find(product => product.anchor === anchor);
-  const art = coverArt[anchor] ?? dish?.art;
-  return dish && art ? [{ ...dish, art }] : [];
+const coverArt: Record<string, ImageMetadata> = {
+  'la-mancha': laManchaOnPeel,
+  'dom-quixote': domQuixoteOnPeel,
+  'sancho-panca': sanchoPancaOnPeel,
+  'moinhos-de-vento': moinhosOnPeel,
+};
+const coverSpecials = (specials?.products ?? []).flatMap(dish => {
+  const art = coverArt[dish.anchor];
+  return art ? [{ ...dish, art }] : [];
 });
-const coverWidths = [320, 480, 680, 920];
-const coverSizes = '(max-width: 519px) 76vw, (max-width: 959px) 335px, 44vw';
+const coverDish = coverSpecials.find(dish => dish.anchor === 'la-mancha');
+if (!coverDish) throw new Error('A abertura requer a pizza La Mancha no catálogo.');
+const coverDishes = [coverDish, ...coverSpecials.filter(dish => dish !== coverDish)];
+const coverWidths = [320, 480, 640, 740];
+const coverSizes = '(min-width: 960px) min(46.22vw, 73.14svh, 831px), min(80.56vw, 355px)';
 const servingDishes = (specials?.products ?? []).flatMap(product => {
-  const art = product === coverDish ? coverPizza : product.art;
+  const { art } = product;
   return art ? [{ ...product, art }] : [];
 });
 const firstPages = ['tradicionais', 'especiais', 'bebidas'].flatMap(id => {
@@ -100,10 +105,9 @@ const brandStamp = await getImage({ src: logo, width: 256, format: 'webp' });
         </div>
         <div class="cover-visual">
           <div class="cover-dish">
-            <Image src={peel} format="webp" quality={85} alt="" decoding="async" class="cover-peel" />
-            <Image src={coverPizza} widths={coverWidths}
+            <Image src={coverDish.art} widths={coverWidths}
               sizes={coverSizes}
-              width={1280} format="webp" quality={87} alt={'Ilustração da pizza ' + coverDish.name + '.'}
+              width={coverDish.art.width} format="webp" quality={92} alt={'Ilustração da pizza ' + coverDish.name + '.'}
               fetchpriority="high" loading="eager" decoding="async" data-cover-image />
             <span class="cover-fallback">Imagem indisponível.</span>
           </div>
@@ -113,7 +117,7 @@ const brandStamp = await getImage({ src: logo, width: 256, format: 'webp' });
           <template data-cover-dish data-anchor={dish.anchor} data-name={dish.name}
             data-price={formatPrice(dish.priceCents)} data-description={dish.description}>
             <Image src={dish.art} widths={coverWidths} sizes={coverSizes} width={dish.art.width} format="webp"
-              quality={87} loading="eager" decoding="async" alt="" data-cover-image />
+              quality={92} loading="eager" decoding="async" alt="" data-cover-image />
           </template>
         ))}
       </section>

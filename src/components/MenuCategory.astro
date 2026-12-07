@@ -12,6 +12,8 @@ interface Props {
 
 const { category, currency, note } = Astro.props;
 const titleId = category.id + '-titulo';
+const photoWidths = [160, 256, 384, 512];
+const photoSizes = '(min-width: 960px) clamp(88px, 11vw, 168px), clamp(80px, 24vw, 136px)';
 ---
 <section class:list={['menu-category', category.id]} id={category.id} aria-labelledby={titleId} tabindex="-1">
   <div class="wrap category-inner">
@@ -29,7 +31,8 @@ const titleId = category.id + '-titulo';
             <p class="item-description">{description}</p>
             {art && (
               <div class="item-pizza" data-steam-frame aria-hidden="true">
-                <Image src={art} width={224} format="webp" quality={85} alt="" loading="lazy" decoding="async" />
+                <Image src={art} width={Math.min(384, art.width)} widths={photoWidths.filter(width => width <= art.width)}
+                  sizes={photoSizes} format="webp" quality={88} alt="" loading="lazy" decoding="async" />
                 <span class="pizza-steam"></span>
               </div>
             )}

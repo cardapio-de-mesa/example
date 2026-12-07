@@ -189,11 +189,13 @@ a, button { touch-action: manipulation; -webkit-tap-highlight-color: #b9786150; 
   place-items: center;
 }
 .cover-dish [data-cover-image] {
-  position: relative;
-  grid-area: 1 / 1;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: contain;
+  position: absolute;
+  inset: auto auto 1% 50%;
+  translate: -50% 0;
+  inline-size: 106%;
+  max-inline-size: none;
+  block-size: auto;
+  filter: drop-shadow(5px 10px 10px #24140f60);
 }
 .cover-dish [data-image-unavailable] { visibility: hidden; }
 .cover-fallback {
