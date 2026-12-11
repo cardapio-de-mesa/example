@@ -109,6 +109,8 @@ const brandStamp = await getImage({ src: logo, width: 256, format: 'webp' });
               sizes={coverSizes}
               width={coverDish.art.width} format="webp" quality={92} alt={'Ilustração da pizza ' + coverDish.name + '.'}
               fetchpriority="high" loading="eager" decoding="async" data-cover-image />
+            <video class="cover-vapor" data-cover-vapor data-src="/motion/la-mancha-vapor.webm"
+              width="256" height="192" preload="none" muted playsinline aria-hidden="true"></video>
             <span class="cover-fallback">Imagem indisponível.</span>
           </div>
         </div>

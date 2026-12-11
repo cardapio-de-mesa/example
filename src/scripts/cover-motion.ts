@@ -13,6 +13,7 @@ function enhanceCover(root: HTMLElement) {
   const status = root.querySelector<HTMLElement>('[data-cover-status]');
   const dish = root.querySelector<HTMLElement>('.cover-dish');
   const initial = root.querySelector<HTMLImageElement>('[data-cover-image]');
+  const vapor = root.querySelector<HTMLVideoElement>('[data-cover-vapor]');
   const entries = [...root.querySelectorAll<HTMLTemplateElement>('[data-cover-dish]')].flatMap(template => {
     const image = template.content.querySelector('img');
     const { anchor, name, price, description } = template.dataset;
@@ -27,7 +28,27 @@ function enhanceCover(root: HTMLElement) {
   let selected = 0;
   let requested = 0;
   let revision = 0;
+  let vaporRevision: number | undefined;
   let timeline: gsap.core.Timeline | undefined;
+  let manualInteraction = false;
+  let vaporLoaded = false;
+  let vaporUnavailable = !CSS.supports('mix-blend-mode', 'screen') ||
+    !vapor?.canPlayType('video/webm; codecs="vp9"');
+
+  const prepareVapor = () => {
+    if (!vapor?.dataset.src || vapor.hasAttribute('src') || vaporUnavailable || reduced.matches) return;
+    if (document.readyState !== 'complete' || (location.hash && !manualInteraction)) return;
+    vapor.preload = 'auto';
+    vapor.src = vapor.dataset.src;
+  };
+
+  const stopVapor = () => {
+    vaporRevision = undefined;
+    if (!vapor) return;
+    vapor.removeAttribute('data-playing');
+    if (!vapor.paused) vapor.pause();
+    if (vapor.currentTime > 0) vapor.currentTime = 0;
+  };
 
   const markUnavailable = (image: HTMLImageElement, dishName: string) => {
     image.setAttribute('data-image-unavailable', '');
@@ -42,12 +63,13 @@ function enhanceCover(root: HTMLElement) {
     dish.querySelectorAll('[data-cover-image]').forEach(image => {
       if (image !== picture) image.remove();
     });
-    gsap.set([dish, link, description], { clearProps: 'transform,opacity' });
+    gsap.set(dish, { clearProps: 'transform' });
     delete root.dataset.coverMotion;
   };
 
-  const serve = async (index: number, announce: boolean) => {
+  const serve = async (index: number, manual: boolean) => {
     const request = ++revision;
+    stopVapor();
     reset();
     status.textContent = '';
     if (index === selected) return;
@@ -71,7 +93,7 @@ function enhanceCover(root: HTMLElement) {
       link.setAttribute('aria-label', entry.name + ', ' + entry.price + '. Ver na carta');
       const unavailable = next.hasAttribute('data-image-unavailable');
       dish.toggleAttribute('data-image-unavailable', unavailable);
-      if (announce || unavailable) {
+      if (manual || unavailable) {
         status.textContent = [entry.name, entry.price, entry.description, unavailable ? 'Imagem indisponível.' : '']
           .filter(Boolean).join(' · ');
       }
@@ -81,13 +103,14 @@ function enhanceCover(root: HTMLElement) {
       picture.replaceWith(next);
       commit();
     };
-    if (reduced.matches) {
+    const showStill = () => reduced.matches || vaporUnavailable || (manual && !vaporLoaded);
+    if (showStill()) {
       commitImmediately();
       return;
     }
 
     const loadingTimer = window.setTimeout(() => {
-      if (announce && request === revision) status.textContent = 'Carregando a próxima imagem.';
+      if (manual && request === revision) status.textContent = 'Carregando a próxima imagem.';
     }, 250);
     let deadline = 0;
     const decoded = await Promise.race([
@@ -97,38 +120,66 @@ function enhanceCover(root: HTMLElement) {
     clearTimeout(loadingTimer);
     clearTimeout(deadline);
     if (request !== revision) return;
-    if (!decoded || reduced.matches) {
+    if (!decoded || showStill()) {
       commitImmediately();
       return;
     }
 
     root.dataset.coverMotion = 'serving';
     const travel = desktop.matches ? -128 : -120;
-    timeline = gsap.timeline({ defaults: { ease: 'power2.out' }, onComplete: reset })
+    timeline = gsap.timeline({
+      defaults: { ease: 'power2.out' },
+      onComplete: () => {
+        reset();
+        if (!manual || !vapor || showStill()) return;
+        vaporRevision = request;
+        void vapor.play().catch(() => {
+          if (vaporRevision !== request) return;
+          vaporUnavailable = true;
+          stopVapor();
+        });
+      },
+    })
       .addLabel('retirar', 0)
       .addLabel('trocar', .36)
       .addLabel('descer', .39)
       .to(dish, { yPercent: travel, duration: .36, ease: 'power2.in' }, 'retirar')
-      .to(description, { y: -5, opacity: 0, duration: .19, ease: 'power1.in' }, 'retirar+=.17')
       .call(commitImmediately, undefined, 'trocar')
-      .to(dish, { yPercent: 0, duration: .54, ease: 'power3.out' }, 'descer')
-      .fromTo(description, { y: 7, opacity: 0 },
-        { y: 0, opacity: 1, duration: .37, immediateRender: false }, 'descer+=.08')
-      .fromTo(link, { y: -3 }, { y: 0, duration: .28, immediateRender: false }, 'descer');
+      .to(dish, { yPercent: 0, duration: .54, ease: 'power3.out' }, 'descer');
   };
+
+  vapor?.addEventListener('canplay', () => { vaporLoaded = true; }, { once: true });
+  vapor?.addEventListener('playing', () => {
+    if (vaporRevision === revision && !vapor.paused && !reduced.matches) {
+      vapor.setAttribute('data-playing', '');
+    }
+  });
+  vapor?.addEventListener('ended', stopVapor);
+  vapor?.addEventListener('error', () => {
+    vaporUnavailable = true;
+    if (root.dataset.coverMotion) void serve(requested, false);
+    else stopVapor();
+  });
+  window.addEventListener('load', prepareVapor, { once: true });
+  prepareVapor();
 
   const markInitialError = () => markUnavailable(initial, entries[0].name);
   if (initial.complete && !initial.naturalWidth) markInitialError();
   else initial.addEventListener('error', markInitialError, { once: true });
-  setupCarousel(root, (direction, announce) => {
+  setupCarousel(root, (direction, manual) => {
+    if (manual) {
+      manualInteraction = true;
+      prepareVapor();
+    }
     requested = (requested + direction + entries.length) % entries.length;
-    void serve(requested, announce);
+    void serve(requested, manual);
   });
   reduced.addEventListener('change', () => {
     if (reduced.matches) void serve(requested, false);
+    else prepareVapor();
   });
 
-  if (reduced.matches || location.hash || root.getBoundingClientRect().top >= innerHeight) return;
+  if (reduced.matches || vaporUnavailable || location.hash || root.getBoundingClientRect().top >= innerHeight) return;
   const rise = desktop.matches ? 25 : 10;
   root.dataset.coverMotion = 'arrival';
   timeline = gsap.timeline({ defaults: { ease: 'power2.out' }, onComplete: reset })

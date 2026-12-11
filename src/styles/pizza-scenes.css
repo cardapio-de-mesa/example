@@ -4,6 +4,28 @@
   padding-block-end: .3rem;
   overflow: clip;
 }
+.cover-vapor {
+  position: absolute;
+  inset: var(--cover-vapor-top, -12%) auto auto var(--cover-vapor-left, 43%);
+  inline-size: 51%;
+  block-size: auto;
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
+.cover-vapor[data-playing] { opacity: .92; }
+.cover[data-dish="dom-quixote"] {
+  --cover-vapor-top: -5%;
+  --cover-vapor-left: 28%;
+}
+.cover[data-dish="sancho-panca"] {
+  --cover-vapor-top: -7%;
+  --cover-vapor-left: 45%;
+}
+.cover[data-dish="moinhos-de-vento"] {
+  --cover-vapor-top: -14%;
+  --cover-vapor-left: 34%;
+}
 .cover-controls {
   grid-area: 4 / 1;
   justify-self: start;
@@ -96,6 +118,12 @@
 .serving-measure { visibility: hidden; user-select: none; }
 
 @media (max-width: 959px) {
+  .cover-vapor {
+    filter: brightness(1.18);
+    mask-image: linear-gradient(#000 60%, rgb(0 0 0 / .75) 73%, transparent 92%);
+  }
+  .cover-vapor[data-playing] { opacity: .96; }
+
   .cover[data-dish="moinhos-de-vento"] .cover-title-dish {
     font-size: .66em;
     min-block-size: 1.485em;
@@ -123,6 +151,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cover-vapor { display: none; }
   .pizza-controls button, .pizza-steam::before, .pizza-steam::after { animation: none; transition: none; }
   .pizza-controls button:active { translate: none; }
 }
